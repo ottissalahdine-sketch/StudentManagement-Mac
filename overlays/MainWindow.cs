@@ -1314,8 +1314,74 @@ public sealed class StudentsWindow : Window
 public sealed class StudentProfileWindow : Window
 {
     private readonly StudentRecord student; private readonly DataGrid activity=MainWindow.GridBase();
-    public StudentProfileWindow(StudentRecord s){student=s;Title="Student Profile";Width=1180;Height=820;MinWidth=900;MinHeight=620;WindowStartupLocation=WindowStartupLocation.CenterOwner;MainWindow.Add(activity,"Date / Time","DateTimeText",170);MainWindow.Add(activity,"Action","Action",140);MainWindow.Add(activity,"Details","Details",520);Content=Build();LoadActivity();}
-    private Control Build(){var details=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("160,*,160,*"),RowDefinitions=RowDefinitions.Parse("Auto,Auto,Auto,Auto,Auto")};AddD(details,0,0,"Student No",student.StudentNo);AddD(details,0,1,"Name",student.Name);AddD(details,1,0,"Gender",student.Gender);AddD(details,1,1,"Iquama",student.Iquama);AddD(details,2,0,"Date of Birth",student.DateOfBirth);AddD(details,2,1,"Grade",student.Grade);AddD(details,3,0,"Room",student.Room);AddD(details,3,1,"Phone",student.Phone1);AddD(details,4,0,"Phone 2",student.Phone2);AddD(details,4,1,"Phone 3 / 4",$"{student.Phone3}  {student.Phone4}");var edit=MainWindow.PrimaryButton("EDIT");edit.Click+=async(_,_)=>{var w=new StudentFormWindow(student);await w.ShowDialog(this);if(w.Saved)Close();};var del=MainWindow.LightButton("DELETE");del.Click+=async(_,_)=>{if(await Ui.Confirm(this,"Delete Student",$"Move {student.Name} to Deleted Students?")){ExcelRepository.DeleteStudent(student.StudentNo);Close();}};var pdf=MainWindow.LightButton("PDF");pdf.Click+=async(_,_)=>await Pdf(false);var print=MainWindow.LightButton("PRINT");print.Click+=async(_,_)=>await Pdf(true);var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var root=new Grid{Margin=new Thickness(22),RowDefinitions=RowDefinitions.Parse("Auto,Auto,*,Auto")};root.Children.Add(MainWindow.Header("STUDENT PROFILE"));var dcard=MainWindow.Card(details,new Thickness(18),"#FFFFFF");dcard.Margin=new Thickness(0,12,0,12);dcard.SetValue(Grid.RowProperty,1);root.Children.Add(dcard);var act=new StackPanel{Spacing=8,Children={new TextBlock{Text="ACTIVITY",FontWeight=FontWeight.Bold,FontSize=16},activity}};act.SetValue(Grid.RowProperty,2);root.Children.Add(act);var footer=MainWindow.Row(edit,del,print,pdf,close);footer.Margin=new Thickness(0,12,0,0);footer.SetValue(Grid.RowProperty,3);root.Children.Add(footer);return root;}
+    public StudentProfileWindow(StudentRecord s){student=s;Title="Student Profile";Width=1180;Height=820;MinWidth=900;MinHeight=620;WindowStartupLocation=WindowStartupLocation.CenterOwner;MainWindow.Add(activity,"Date / Time","DateTimeText",170);MainWindow.Add(activity,"Action","Action",140);MainWindow.Add(activity,"Details","Details",520);Content=Build();MainWindow.ApplyPremiumWindow(this);LoadActivity();}
+    private Control Build()
+    {
+        var edit=MainWindow.PrimaryButton("EDIT");
+        edit.Click+=async(_,_)=>{var w=new StudentFormWindow(student);await w.ShowDialog(this);if(w.Saved)Close();};
+        var del=MainWindow.LightButton("DELETE");
+        del.Click+=async(_,_)=>{if(await Ui.Confirm(this,"Delete Student",$"Move {student.Name} to Deleted Students?")){ExcelRepository.DeleteStudent(student.StudentNo);Close();}};
+        var pdf=MainWindow.LightButton("PDF");pdf.Click+=async(_,_)=>await Pdf(false);
+        var print=MainWindow.LightButton("PRINT");print.Click+=async(_,_)=>await Pdf(true);
+        var back=MainWindow.SecondaryButton("← BACK");back.Click+=(_,_)=>Close();
+
+        var root=new Grid{Margin=new Thickness(18),RowDefinitions=RowDefinitions.Parse("Auto,Auto,*")};
+        root.Children.Add(MainWindow.PageHero(
+            "STUDENT RECORD","STUDENT PROFILE",
+            $"{student.StudentNo}  ·  {student.Name}",
+            edit,del,print,pdf,back
+        ));
+
+        var details=new Grid{
+            ColumnDefinitions=ColumnDefinitions.Parse("150,*,150,*"),
+            RowDefinitions=RowDefinitions.Parse("Auto,Auto,Auto,Auto,Auto")
+        };
+        AddD(details,0,0,"Student No",student.StudentNo);
+        AddD(details,0,1,"Name",student.Name);
+        AddD(details,1,0,"Gender",student.Gender);
+        AddD(details,1,1,"Iquama",student.Iquama);
+        AddD(details,2,0,"Date of Birth",student.DateOfBirth);
+        AddD(details,2,1,"Grade",student.Grade);
+        AddD(details,3,0,"Room",student.Room);
+        AddD(details,3,1,"Phone",student.Phone1);
+        AddD(details,4,0,"Phone 2",student.Phone2);
+        AddD(details,4,1,"Phone 3 / 4",$"{student.Phone3}  {student.Phone4}");
+
+        var identity=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("Auto,*")};
+        var initial=string.IsNullOrWhiteSpace(student.Name)?"S":student.Name.Trim()[0].ToString().ToUpperInvariant();
+        identity.Children.Add(new Border{
+            Width=66,Height=66,CornerRadius=new CornerRadius(21),
+            Background=MainWindow.PremiumGradient("#0F9B88","#0E5F70"),
+            Effect=MainWindow.PremiumShadow(0.15,15,0,4),
+            Child=new TextBlock{
+                Text=initial,FontSize=25,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#FFFFFF"),
+                HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center
+            }
+        });
+        var identityText=new StackPanel{Margin=new Thickness(14,5,0,0),Spacing=3,Children={
+            new TextBlock{Text=student.Name,FontSize=20,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#0E2554")},
+            new TextBlock{Text=$"{student.Grade}  ·  Room {student.Room}  ·  {student.Gender}",FontSize=11,Foreground=MainWindow.Brush("#64748B")}
+        }};
+        identityText.SetValue(Grid.ColumnProperty,1);identity.Children.Add(identityText);
+
+        var detailContent=new Grid{RowDefinitions=RowDefinitions.Parse("Auto,Auto")};
+        detailContent.Children.Add(identity);
+        details.Margin=new Thickness(0,14,0,0);
+        details.SetValue(Grid.RowProperty,1);
+        detailContent.Children.Add(details);
+
+        var detailCard=MainWindow.PremiumSection("PROFILE DETAILS","Core student information",detailContent,"#0D9488");
+        detailCard.Margin=new Thickness(0,10,0,9);
+        detailCard.SetValue(Grid.RowProperty,1);
+        root.Children.Add(detailCard);
+
+        var activityCard=MainWindow.PremiumSection("ACTIVITY HISTORY","Actions recorded for this student",activity,"#6D4BC3");
+        activityCard.SetValue(Grid.RowProperty,2);
+        root.Children.Add(activityCard);
+
+        return root;
+    }
+
     private void AddD(Grid g,int r,int c,string l,string v){var label=new TextBlock{Text=l,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#475569"),Margin=new Thickness(4,8)};label.SetValue(Grid.RowProperty,r);label.SetValue(Grid.ColumnProperty,c*2);var val=new TextBlock{Text=v,Margin=new Thickness(4,8),TextWrapping=TextWrapping.Wrap};val.SetValue(Grid.RowProperty,r);val.SetValue(Grid.ColumnProperty,c*2+1);g.Children.Add(label);g.Children.Add(val);}
     private void LoadActivity(){try{var t=ActivityLogRepository.LoadActivityLog();activity.ItemsSource=t.Rows.Cast<DataRow>().Where(r=>(r.Table.Columns.Contains("Student No")?Convert.ToString(r["Student No"]):"")?.Trim()==student.StudentNo).Select(ActivityRecord.From).ToList();}catch{activity.ItemsSource=Array.Empty<ActivityRecord>();}}
     private async Task Pdf(bool open){try{var path=MainWindow.ExportPath($"Student_Profile_{student.StudentNo}","pdf");ReportExportService.ExportStudentProfilePdf(path,ExcelRepository.GetStudentByNo(student.StudentNo),ActivityLogRepository.LoadActivityLog());if(open)await MainWindow.OpenPdfAfterExport(this,path);else await Ui.Alert(this,"PDF Export Complete",path);}catch(Exception ex){await Ui.Alert(this,"PDF Error",ex.Message);}}
@@ -1325,7 +1391,34 @@ public sealed class DeletedStudentsWindow : Window
 {
     private readonly ObservableCollection<StudentRecord> shown=new();private List<StudentRecord> all=new();private readonly DataGrid grid=MainWindow.GridBase();private readonly TextBox search=MainWindow.Field("Search deleted students...");
     public DeletedStudentsWindow(){Title="Deleted Students";Width=1320;Height=760;WindowStartupLocation=WindowStartupLocation.CenterOwner;MainWindow.AddStudentColumns(grid);grid.ItemsSource=shown;Content=Build();MainWindow.ApplyPremiumWindow(this);Load();}
-    private Control Build(){search.PropertyChanged+=(_,e)=>{if(e.Property==TextBox.TextProperty)Apply();};var restore=MainWindow.PrimaryButton("RESTORE");restore.Click+=async(_,_)=>{if(grid.SelectedItem is not StudentRecord s){await Ui.Alert(this,"Restore","Select a student first.");return;}try{ExcelRepository.RestoreDeletedStudent(s.StudentNo);Load();}catch(Exception ex){await Ui.Alert(this,"Restore Error",ex.Message);}};var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var root=new Grid{Margin=new Thickness(22),RowDefinitions=RowDefinitions.Parse("Auto,*")};var h=new StackPanel{Spacing=10,Children={MainWindow.Header("DELETED STUDENTS"),search,MainWindow.Row(restore,close)}};root.Children.Add(h);var host=new Border{Margin=new Thickness(0,12,0,0),Child=grid};host.SetValue(Grid.RowProperty,1);root.Children.Add(host);return root;}
+    private Control Build()
+    {
+        search.PropertyChanged+=(_,e)=>{if(e.Property==TextBox.TextProperty)Apply();};
+        var restore=MainWindow.PrimaryButton("RESTORE");
+        restore.Click+=async(_,_)=>{
+            if(grid.SelectedItem is not StudentRecord s){await Ui.Alert(this,"Restore","Select a student first.");return;}
+            try{ExcelRepository.RestoreDeletedStudent(s.StudentNo);Load();}catch(Exception ex){await Ui.Alert(this,"Restore Error",ex.Message);}
+        };
+        var back=MainWindow.SecondaryButton("← BACK");back.Click+=(_,_)=>Close();
+
+        var root=new Grid{Margin=new Thickness(18),RowDefinitions=RowDefinitions.Parse("Auto,Auto,*")};
+        root.Children.Add(MainWindow.PageHero(
+            "RECOVERY","DELETED STUDENTS",
+            "Review and restore student records from the deleted register",
+            restore,back
+        ));
+
+        var searchCard=MainWindow.PremiumSection("SEARCH DELETED RECORDS","Find a deleted student before restoring",search,"#835CCB");
+        searchCard.Margin=new Thickness(0,10,0,9);
+        searchCard.SetValue(Grid.RowProperty,1);
+        root.Children.Add(searchCard);
+
+        var table=MainWindow.PremiumSection("DELETED REGISTER","Select a row and use Restore",grid,"#6D4BC3");
+        table.SetValue(Grid.RowProperty,2);
+        root.Children.Add(table);
+        return root;
+    }
+
     private void Load(){try{all=ExcelRepository.LoadDeletedStudents().Rows.Cast<DataRow>().Select(StudentRecord.From).ToList();Apply();}catch(Exception ex){_=Ui.Alert(this,"Database Error",ex.Message);}}
     private void Apply(){var q=(search.Text??"").Trim();shown.Clear();foreach(var s in all.Where(s=>q.Length==0||$"{s.StudentNo} {s.Name} {s.Grade} {s.Room} {s.Iquama}".Contains(q,StringComparison.OrdinalIgnoreCase)))shown.Add(s);}
 }
@@ -1334,7 +1427,38 @@ public sealed class ActivityLogWindow : Window
 {
     private readonly DataGrid grid=MainWindow.GridBase();private readonly TextBox search=MainWindow.Field("Search action, student, details...");private readonly ComboBox action=new(){MinWidth=180};private DataTable all=new();
     public ActivityLogWindow(){Title="Activity Log";Width=1380;Height=800;WindowStartupLocation=WindowStartupLocation.CenterOwner;MainWindow.Add(grid,"Date / Time","DateTimeText",170);MainWindow.Add(grid,"Action","Action",150);MainWindow.Add(grid,"Student No","StudentNo",110);MainWindow.Add(grid,"Student Name","StudentName",220);MainWindow.Add(grid,"Details","Details",620);Content=Build();MainWindow.ApplyPremiumWindow(this);Load();}
-    private Control Build(){search.PropertyChanged+=(_,e)=>{if(e.Property==TextBox.TextProperty)Apply();};action.SelectionChanged+=(_,_)=>Apply();var xls=MainWindow.LightButton("EXPORT EXCEL");xls.Click+=async(_,_)=>await Export("xlsx");var pdf=MainWindow.LightButton("EXPORT PDF");pdf.Click+=async(_,_)=>await Export("pdf");var refresh=MainWindow.PrimaryButton("REFRESH");refresh.Click+=(_,_)=>Load();var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var root=new Grid{Margin=new Thickness(22),RowDefinitions=RowDefinitions.Parse("Auto,*")};var top=new StackPanel{Spacing=10,Children={MainWindow.Header("ACTIVITY LOG"),MainWindow.Row(search,action,refresh,xls,pdf,close)}};root.Children.Add(top);var host=new Border{Margin=new Thickness(0,12,0,0),Child=grid};host.SetValue(Grid.RowProperty,1);root.Children.Add(host);return root;}
+    private Control Build()
+    {
+        search.PropertyChanged+=(_,e)=>{if(e.Property==TextBox.TextProperty)Apply();};
+        action.SelectionChanged+=(_,_)=>Apply();
+
+        var xls=MainWindow.LightButton("EXPORT EXCEL");xls.Click+=async(_,_)=>await Export("xlsx");
+        var pdf=MainWindow.LightButton("EXPORT PDF");pdf.Click+=async(_,_)=>await Export("pdf");
+        var refresh=MainWindow.PrimaryButton("REFRESH");refresh.Click+=(_,_)=>Load();
+        var back=MainWindow.SecondaryButton("← BACK");back.Click+=(_,_)=>Close();
+
+        var root=new Grid{Margin=new Thickness(18),RowDefinitions=RowDefinitions.Parse("Auto,Auto,*")};
+        root.Children.Add(MainWindow.PageHero(
+            "AUDIT & CONTROL","ACTIVITY LOG",
+            "Trace administrator actions and student record activity",
+            refresh,xls,pdf,back
+        ));
+
+        var controls=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("*,220")};
+        search.Margin=new Thickness(0,0,8,0);controls.Children.Add(search);
+        action.Margin=new Thickness(8,0,0,0);action.SetValue(Grid.ColumnProperty,1);controls.Children.Add(action);
+
+        var filters=MainWindow.PremiumSection("ACTIVITY FILTERS","Search details and filter by action type",controls,"#2871E5");
+        filters.Margin=new Thickness(0,10,0,9);
+        filters.SetValue(Grid.RowProperty,1);
+        root.Children.Add(filters);
+
+        var table=MainWindow.PremiumSection("AUDIT TRAIL","Chronological application activity",grid,"#1E54D2");
+        table.SetValue(Grid.RowProperty,2);
+        root.Children.Add(table);
+        return root;
+    }
+
     private void Load(){try{all=ActivityLogRepository.LoadActivityLog();var acts=new[]{"All"}.Concat(all.Rows.Cast<DataRow>().Select(r=>Convert.ToString(r["Action"])?.Trim()??"").Where(x=>x.Length>0).Distinct().OrderBy(x=>x)).ToList();action.ItemsSource=acts;action.SelectedIndex=0;Apply();}catch(Exception ex){_=Ui.Alert(this,"Activity Log",ex.Message);}}
     private void Apply(){var q=(search.Text??"").Trim();var a=action.SelectedItem?.ToString()??"All";grid.ItemsSource=all.Rows.Cast<DataRow>().Select(ActivityRecord.From).Where(x=>(a=="All"||x.Action.Equals(a,StringComparison.OrdinalIgnoreCase))&&(q.Length==0||$"{x.DateTimeText} {x.Action} {x.StudentNo} {x.StudentName} {x.Details}".Contains(q,StringComparison.OrdinalIgnoreCase))).ToList();}
     private async Task Export(string ext){try{var p=MainWindow.ExportPath("Activity_Log",ext);if(ext=="xlsx")ReportExportService.ExportActivityExcel(p,all,$"Activities: {all.Rows.Count:#,0}");else ReportExportService.ExportActivityPdf(p,all,$"Activities: {all.Rows.Count:#,0}");await Ui.Alert(this,"Export Complete",p);}catch(Exception ex){await Ui.Alert(this,"Export Error",ex.Message);}}
@@ -1344,7 +1468,27 @@ public sealed class DataQualityWindow : Window
 {
     private readonly DataGrid grid=MainWindow.GridBase();private DataTable table=new();
     public DataQualityWindow(){Title="Data Quality";Width=1280;Height=760;WindowStartupLocation=WindowStartupLocation.CenterOwner;Content=Build();MainWindow.ApplyPremiumWindow(this);Load();}
-    private Control Build(){var refresh=MainWindow.PrimaryButton("REFRESH");refresh.Click+=(_,_)=>Load();var xls=MainWindow.LightButton("EXPORT EXCEL");xls.Click+=async(_,_)=>await Export("xlsx");var pdf=MainWindow.LightButton("EXPORT PDF");pdf.Click+=async(_,_)=>await Export("pdf");var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var root=new Grid{Margin=new Thickness(22),RowDefinitions=RowDefinitions.Parse("Auto,*")};root.Children.Add(new StackPanel{Spacing=10,Children={MainWindow.Header("DATA QUALITY"),MainWindow.Row(refresh,xls,pdf,close)}});var h=new Border{Margin=new Thickness(0,12,0,0),Child=grid};h.SetValue(Grid.RowProperty,1);root.Children.Add(h);return root;}
+    private Control Build()
+    {
+        var refresh=MainWindow.PrimaryButton("REFRESH");refresh.Click+=(_,_)=>Load();
+        var xls=MainWindow.LightButton("EXPORT EXCEL");xls.Click+=async(_,_)=>await Export("xlsx");
+        var pdf=MainWindow.LightButton("EXPORT PDF");pdf.Click+=async(_,_)=>await Export("pdf");
+        var back=MainWindow.SecondaryButton("← BACK");back.Click+=(_,_)=>Close();
+
+        var root=new Grid{Margin=new Thickness(18),RowDefinitions=RowDefinitions.Parse("Auto,*")};
+        root.Children.Add(MainWindow.PageHero(
+            "QUALITY CONTROL","DATA QUALITY",
+            "Identify missing, invalid or inconsistent student information",
+            refresh,xls,pdf,back
+        ));
+
+        var table=MainWindow.PremiumSection("QUALITY FINDINGS","Current data issues detected in the student register",grid,"#D87922");
+        table.Margin=new Thickness(0,10,0,0);
+        table.SetValue(Grid.RowProperty,1);
+        root.Children.Add(table);
+        return root;
+    }
+
     private void Load(){try{table=DataQualityScanner.ScanStudents();grid.Columns.Clear();foreach(DataColumn c in table.Columns)MainWindow.Add(grid,c.ColumnName,c.ColumnName,Math.Clamp(c.ColumnName.Length*14,100,300));grid.ItemsSource=table.DefaultView;}catch(Exception ex){_=Ui.Alert(this,"Data Quality",ex.Message);}}
     private async Task Export(string ext){try{var p=MainWindow.ExportPath("Data_Quality",ext);if(ext=="xlsx")ReportExportService.ExportDataQualityExcel(p,table,$"Issues: {table.Rows.Count:#,0}");else ReportExportService.ExportDataQualityPdf(p,table,$"Issues: {table.Rows.Count:#,0}");await Ui.Alert(this,"Export Complete",p);}catch(Exception ex){await Ui.Alert(this,"Export Error",ex.Message);}}
 }
@@ -1353,7 +1497,36 @@ public sealed class ImportWizardWindow : Window
 {
     private readonly TextBox file=MainWindow.Field("Excel workbook path");private readonly DataGrid preview=MainWindow.GridBase();private DataTable? data;
     public ImportWizardWindow(){Title="Import Students";Width=1200;Height=760;WindowStartupLocation=WindowStartupLocation.CenterOwner;Content=Build();MainWindow.ApplyPremiumWindow(this);}
-    private Control Build(){var browse=MainWindow.PrimaryButton("SELECT EXCEL");browse.Click+=async(_,_)=>await Browse();var load=MainWindow.LightButton("PREVIEW");load.Click+=async(_,_)=>await LoadPreview(file.Text??"");var import=MainWindow.PrimaryButton("IMPORT STUDENTS");import.Click+=async(_,_)=>await Import();var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var root=new Grid{Margin=new Thickness(22),RowDefinitions=RowDefinitions.Parse("Auto,*")};root.Children.Add(new StackPanel{Spacing=10,Children={MainWindow.Header("IMPORT STUDENTS"),new TextBlock{Text="Select an Excel workbook, review the rows, then import.",Foreground=MainWindow.Brush("#64748B")},MainWindow.Row(file,browse,load,import,close)}});var h=new Border{Margin=new Thickness(0,12,0,0),Child=preview};h.SetValue(Grid.RowProperty,1);root.Children.Add(h);return root;}
+    private Control Build()
+    {
+        var browse=MainWindow.PrimaryButton("SELECT EXCEL");browse.Click+=async(_,_)=>await Browse();
+        var load=MainWindow.LightButton("PREVIEW");load.Click+=async(_,_)=>await LoadPreview(file.Text??"");
+        var import=MainWindow.PrimaryButton("IMPORT STUDENTS");import.Click+=async(_,_)=>await Import();
+        var back=MainWindow.SecondaryButton("← BACK");back.Click+=(_,_)=>Close();
+
+        var root=new Grid{Margin=new Thickness(18),RowDefinitions=RowDefinitions.Parse("Auto,Auto,*")};
+        root.Children.Add(MainWindow.PageHero(
+            "DATA INTAKE","IMPORT STUDENTS",
+            "Preview workbook rows before importing them into the local student database",
+            import,back
+        ));
+
+        var sourceGrid=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("*,Auto,Auto")};
+        file.Margin=new Thickness(0,0,8,0);sourceGrid.Children.Add(file);
+        browse.SetValue(Grid.ColumnProperty,1);sourceGrid.Children.Add(browse);
+        load.Margin=new Thickness(8,0,0,0);load.SetValue(Grid.ColumnProperty,2);sourceGrid.Children.Add(load);
+
+        var source=MainWindow.PremiumSection("SOURCE WORKBOOK","Select an Excel workbook and verify its rows",sourceGrid,"#1689C4");
+        source.Margin=new Thickness(0,10,0,9);
+        source.SetValue(Grid.RowProperty,1);
+        root.Children.Add(source);
+
+        var table=MainWindow.PremiumSection("IMPORT PREVIEW","No records are imported until you confirm",preview,"#0D9488");
+        table.SetValue(Grid.RowProperty,2);
+        root.Children.Add(table);
+        return root;
+    }
+
     private async Task Browse(){try{var fs=await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions{Title="Import Students from Excel",AllowMultiple=false,FileTypeFilter=new[]{new FilePickerFileType("Excel workbook"){Patterns=new[]{"*.xlsx","*.xlsm"}}}});var f=fs.FirstOrDefault();if(f is null)return;var p=f.TryGetLocalPath();if(string.IsNullOrWhiteSpace(p))return;file.Text=p;await LoadPreview(p);}catch(Exception ex){await Ui.Alert(this,"Import",ex.Message);}}
     private async Task LoadPreview(string path){try{if(!File.Exists(path))throw new Exception("Excel file not found.");data=ReadWorkbook(path);preview.Columns.Clear();foreach(DataColumn c in data.Columns)MainWindow.Add(preview,c.ColumnName,c.ColumnName,Math.Clamp(c.ColumnName.Length*14,90,180));preview.ItemsSource=data.DefaultView;}catch(Exception ex){await Ui.Alert(this,"Preview Error",ex.Message);}}
     private async Task Import(){try{if(data is null||data.Rows.Count==0)throw new Exception("Load a workbook preview first.");var count=ExcelRepository.ImportStudentsBatch(data);await Ui.Alert(this,"Import Complete",$"{count:#,0} students imported successfully.");Close();}catch(Exception ex){await Ui.Alert(this,"Import Error",ex.Message);}}
@@ -1364,7 +1537,65 @@ public sealed class SettingsWindow : Window
 {
     private readonly TextBox school=MainWindow.Field(),db=MainWindow.Field(),export=MainWindow.Field();private readonly CheckBox backup=new(){Content="Automatic backup enabled"};private readonly NumericUpDown retention=new(){Minimum=1,Maximum=365,Width=130};
     public SettingsWindow(){Title="Settings";Width=980;Height=820;WindowStartupLocation=WindowStartupLocation.CenterOwner;Content=Build();MainWindow.ApplyPremiumWindow(this);Load();}
-    private Control Build(){var save=MainWindow.PrimaryButton("SAVE");save.Click+=async(_,_)=>await Save();var reset=MainWindow.LightButton("RESET DEFAULTS");reset.Click+=async(_,_)=>{if(await Ui.Confirm(this,"Reset Settings","Reset application settings to defaults?")){AppSettingsManager.ResetToDefaults();Load();}};var pass=MainWindow.LightButton("CHANGE PASSWORD");pass.Click+=async(_,_)=>await new ChangePasswordWindow().ShowDialog(this);var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var content=new StackPanel{Spacing=12,MaxWidth=820,Children={MainWindow.Header("SETTINGS"),new TextBlock{Text="APPLICATION",FontWeight=FontWeight.Bold},new TextBlock{Text="School name"},school,new TextBlock{Text="DATABASE",FontWeight=FontWeight.Bold},new TextBlock{Text="Database folder (Mac default: Documents/StudentsDatabase)"},db,new TextBlock{Text="BACKUP",FontWeight=FontWeight.Bold},backup,new TextBlock{Text="Backup retention count"},retention,new TextBlock{Text="EXPORT",FontWeight=FontWeight.Bold},new TextBlock{Text="Default export folder"},export,new TextBlock{Text="ADMIN SECURITY",FontWeight=FontWeight.Bold},new TextBlock{Text=$"Administrator: {AdminAuthManager.GetAdminUsername()}"},MainWindow.Row(save,reset,pass,close)}};return new ScrollViewer{Content=new Border{Margin=new Thickness(28),Child=MainWindow.Card(content,new Thickness(24),"#FFFFFF")}};}
+    private Control Build()
+    {
+        var save=MainWindow.PrimaryButton("SAVE");save.Click+=async(_,_)=>await Save();
+        var reset=MainWindow.LightButton("RESET DEFAULTS");
+        reset.Click+=async(_,_)=>{if(await Ui.Confirm(this,"Reset Settings","Reset application settings to defaults?")){AppSettingsManager.ResetToDefaults();Load();}};
+        var pass=MainWindow.LightButton("CHANGE PASSWORD");pass.Click+=async(_,_)=>await new ChangePasswordWindow().ShowDialog(this);
+        var back=MainWindow.SecondaryButton("← BACK");back.Click+=(_,_)=>Close();
+
+        var root=new Grid{Margin=new Thickness(18),RowDefinitions=RowDefinitions.Parse("Auto,*")};
+        root.Children.Add(MainWindow.PageHero(
+            "APPLICATION CONTROL","SETTINGS",
+            "Configure the local database, backups, exports and administrator security",
+            save,reset,pass,back
+        ));
+
+        var content=new Grid{
+            Margin=new Thickness(0,10,0,0),
+            ColumnDefinitions=ColumnDefinitions.Parse("*,*"),
+            RowDefinitions=RowDefinitions.Parse("*,*")
+        };
+
+        var appBody=new StackPanel{Spacing=7,Children={
+            new TextBlock{Text="School name",FontSize=10,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#475569")},
+            school
+        }};
+        var app=MainWindow.PremiumSection("APPLICATION","School identity displayed throughout the app",appBody,"#0D9488");
+        app.Margin=new Thickness(0,0,6,6);content.Children.Add(app);
+
+        var dbBody=new StackPanel{Spacing=7,Children={
+            new TextBlock{Text="Database folder",FontSize=10,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#475569")},
+            db,
+            new TextBlock{Text="Mac default: Documents/StudentsDatabase",FontSize=9,Foreground=MainWindow.Brush("#94A3B8")}
+        }};
+        var database=MainWindow.PremiumSection("DATABASE","Local Excel database location",dbBody,"#163B72");
+        database.Margin=new Thickness(6,0,0,6);database.SetValue(Grid.ColumnProperty,1);content.Children.Add(database);
+
+        var backupBody=new StackPanel{Spacing=8,Children={
+            backup,
+            new TextBlock{Text="Backup retention count",FontSize=10,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#475569")},
+            retention
+        }};
+        var backupCard=MainWindow.PremiumSection("BACKUP","Automatic local protection and retention",backupBody,"#D87922");
+        backupCard.Margin=new Thickness(0,6,6,0);backupCard.SetValue(Grid.RowProperty,1);content.Children.Add(backupCard);
+
+        var securityBody=new StackPanel{Spacing=8,Children={
+            new TextBlock{Text="Default export folder",FontSize=10,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#475569")},
+            export,
+            new Border{Height=1,Background=MainWindow.Brush("#E5EBF1"),Margin=new Thickness(0,4)},
+            new TextBlock{Text="ADMINISTRATOR",FontSize=9,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#64748B")},
+            new TextBlock{Text=AdminAuthManager.GetAdminUsername(),FontSize=14,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#0E2554")}
+        }};
+        var security=MainWindow.PremiumSection("EXPORT & SECURITY","Output location and administrator identity",securityBody,"#6D4BC3");
+        security.Margin=new Thickness(6,6,0,0);security.SetValue(Grid.RowProperty,1);security.SetValue(Grid.ColumnProperty,1);content.Children.Add(security);
+
+        content.SetValue(Grid.RowProperty,1);
+        root.Children.Add(content);
+        return root;
+    }
+
     private void Load(){var s=AppSettingsManager.Current;school.Text=s.SchoolName;db.Text=s.DatabaseFolder;export.Text=s.DefaultExportFolder;backup.IsChecked=s.AutomaticBackupEnabled;retention.Value=s.BackupRetentionCount;}
     private async Task Save(){try{AppSettingsManager.UpdateSettings(school.Text??"",db.Text??"",backup.IsChecked==true,(int)(retention.Value??30),export.Text??"");await Ui.Alert(this,"Settings","Settings saved successfully.");}catch(Exception ex){await Ui.Alert(this,"Settings Error",ex.Message);}}
 }
