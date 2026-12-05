@@ -1013,66 +1013,82 @@ public sealed class StudentsWindow : Window
         roomFilter.Click+=async(_,_)=>await ShowMultiSelect("Room",selectedRooms,all.Select(s=>s.Room?.Trim()??"").Where(x=>x.Length>0).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x=>x).ToList(),roomFilter);
 
         var clear=MainWindow.LightButton("CLEAR FILTERS");
-        clear.Click+=(_,_)=>{
-            selectedGenders.Clear(); selectedGrades.Clear(); selectedRooms.Clear();
-            UpdateFilterButtons(); Apply();
-        };
+        clear.Click+=(_,_)=>{selectedGenders.Clear();selectedGrades.Clear();selectedRooms.Clear();UpdateFilterButtons();Apply();};
 
         var add=MainWindow.PrimaryButton("ADD STUDENT");
         add.Click+=async(_,_)=>{var w=new StudentFormWindow();await w.ShowDialog(this);if(w.Saved)Load();};
-
-        var edit=MainWindow.LightButton("EDIT");
-        edit.Click+=async(_,_)=>await Edit();
-
-        var profile=MainWindow.LightButton("PROFILE");
-        profile.Click+=async(_,_)=>await Profile();
-
-        var del=MainWindow.LightButton("DELETE");
-        del.Click+=async(_,_)=>await Delete();
-
-        var xls=MainWindow.LightButton("EXPORT EXCEL");
-        xls.Click+=async(_,_)=>await Export("xlsx");
-
-        var pdf=MainWindow.LightButton("EXPORT PDF");
-        pdf.Click+=async(_,_)=>await Export("pdf");
-
-        var back=MainWindow.SecondaryButton("← BACK");
-        back.Click+=(_,_)=>Close();
+        var edit=MainWindow.LightButton("EDIT");edit.Click+=async(_,_)=>await Edit();
+        var profile=MainWindow.LightButton("PROFILE");profile.Click+=async(_,_)=>await Profile();
+        var del=MainWindow.LightButton("DELETE");del.Click+=async(_,_)=>await Delete();
+        var xls=MainWindow.LightButton("EXPORT EXCEL");xls.Click+=async(_,_)=>await Export("xlsx");
+        var pdf=MainWindow.LightButton("EXPORT PDF");pdf.Click+=async(_,_)=>await Export("pdf");
+        var back=MainWindow.SecondaryButton("← BACK");back.Click+=(_,_)=>Close();
 
         var root=new Grid{
-            Margin=new Thickness(22),
-            RowDefinitions=RowDefinitions.Parse("Auto,Auto,Auto,*")
+            Margin=new Thickness(18),
+            RowDefinitions=RowDefinitions.Parse("Auto,Auto,*")
         };
 
-        var title=MainWindow.Header("SEARCH STUDENT");
-        root.Children.Add(title);
-
-        var searchRow=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("*,Auto")};
-        search.Margin=new Thickness(0,10,10,0);
-        searchRow.Children.Add(search);
-        var actions=MainWindow.Row(add,edit,profile,del,xls,pdf,back);
-        actions.Margin=new Thickness(0,10,0,0);
-        actions.SetValue(Grid.ColumnProperty,1);
-        searchRow.Children.Add(actions);
-        searchRow.SetValue(Grid.RowProperty,1);
-        root.Children.Add(searchRow);
-
-        var filters=MainWindow.Card(
-            new StackPanel{Spacing=8,Children={
-                new TextBlock{Text="FILTERS",FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#0E2554")},
-                MainWindow.Row(genderFilter,gradeFilter,roomFilter,clear),
-                filterSummary
-            }},
-            new Thickness(12),
-            "#FFFFFF"
+        var hero=MainWindow.PageHero(
+            "STUDENT RECORDS","SEARCH STUDENTS",
+            "Search, filter, review and export the active student register",
+            add,edit,profile,del,xls,pdf,back
         );
-        filters.Margin=new Thickness(0,12,0,10);
-        filters.SetValue(Grid.RowProperty,2);
-        root.Children.Add(filters);
+        root.Children.Add(hero);
 
-        var host=MainWindow.Card(grid,new Thickness(0),"#FFFFFF");
-        host.SetValue(Grid.RowProperty,3);
-        root.Children.Add(host);
+        var controlArea=new Grid{
+            Margin=new Thickness(0,10,0,9),
+            ColumnDefinitions=ColumnDefinitions.Parse("1.2*,1.8*")
+        };
+
+        var searchBox=MainWindow.PremiumSection(
+            "SMART SEARCH","Searches across student no, name, grade, room, iqama and phone",
+            new Grid{
+                ColumnDefinitions=ColumnDefinitions.Parse("Auto,*"),
+                Children={
+                    new Border{
+                        Width=36,Height=36,CornerRadius=new CornerRadius(12),
+                        Background=MainWindow.PremiumGradient("#173E78","#0E2554"),
+                        Child=new TextBlock{
+                            Text="⌕",FontSize=19,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#FFFFFF"),
+                            HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center
+                        }
+                    }
+                }
+            },
+            "#163B72"
+        );
+        var searchGrid=(Grid)((Grid)searchBox.Child!).Children[1];
+        search.Margin=new Thickness(9,0,0,0);
+        search.SetValue(Grid.ColumnProperty,1);
+        searchGrid.Children.Add(search);
+        searchBox.Margin=new Thickness(0,0,5,0);
+        controlArea.Children.Add(searchBox);
+
+        var filterBody=new Grid{RowDefinitions=RowDefinitions.Parse("Auto,Auto")};
+        var filterButtons=MainWindow.Row(genderFilter,gradeFilter,roomFilter,clear);
+        filterBody.Children.Add(filterButtons);
+        filterSummary.Margin=new Thickness(2,7,0,0);
+        filterSummary.SetValue(Grid.RowProperty,1);
+        filterBody.Children.Add(filterSummary);
+
+        var filters=MainWindow.PremiumSection(
+            "MULTI-SELECT FILTERS","Combine gender, grade and room selections",
+            filterBody,"#0D9488"
+        );
+        filters.Margin=new Thickness(5,0,0,0);
+        filters.SetValue(Grid.ColumnProperty,1);
+        controlArea.Children.Add(filters);
+
+        controlArea.SetValue(Grid.RowProperty,1);
+        root.Children.Add(controlArea);
+
+        var tableShell=MainWindow.PremiumSection(
+            "STUDENT REGISTER","The table always reflects your current search and filters",
+            grid,"#6D4BC3"
+        );
+        tableShell.SetValue(Grid.RowProperty,2);
+        root.Children.Add(tableShell);
 
         return root;
     }
