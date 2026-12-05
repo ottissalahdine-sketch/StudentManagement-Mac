@@ -308,13 +308,16 @@ internal static class PremiumPdfExports
         page.Footer().PaddingTop(6).Row(row =>
         {
             row.RelativeItem().AlignLeft().Text("Student Management").FontSize(7.5f).FontColor(Muted);
-            row.RelativeItem().AlignRight().Text(text =>
-            {
-                text.Span("Page ");
-                text.CurrentPageNumber();
-                text.Span(" of ");
-                text.TotalPages();
-            }).FontSize(7.5f).FontColor(Muted);
+            row.RelativeItem()
+                .AlignRight()
+                .DefaultTextStyle(style=>style.FontSize(7.5f).FontColor(Muted))
+                .Text(text =>
+                {
+                    text.Span("Page ");
+                    text.CurrentPageNumber();
+                    text.Span(" of ");
+                    text.TotalPages();
+                });
         });
     }
 
