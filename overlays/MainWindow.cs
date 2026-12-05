@@ -691,15 +691,67 @@ public sealed class StudentsWindow : Window
         }
     }
 
+    private DataTable BuildCurrentViewTable()
+    {
+        var table=new DataTable();
+        table.Columns.Add("Student No");
+        table.Columns.Add("Name");
+        table.Columns.Add("Gender");
+        table.Columns.Add("Iquama");
+        table.Columns.Add("Date of Birth");
+        table.Columns.Add("Grade");
+        table.Columns.Add("Room");
+        table.Columns.Add("Phone No");
+        table.Columns.Add("Phone No2");
+        table.Columns.Add("Phone No3");
+        table.Columns.Add("Phone No4");
+
+        foreach(var s in shown)
+        {
+            var row=table.NewRow();
+            row["Student No"]=s.StudentNo??"";
+            row["Name"]=s.Name??"";
+            row["Gender"]=s.Gender??"";
+            row["Iquama"]=s.Iquama??"";
+            row["Date of Birth"]=s.DateOfBirth??"";
+            row["Grade"]=s.Grade??"";
+            row["Room"]=s.Room??"";
+            row["Phone No"]=s.Phone1??"";
+            row["Phone No2"]=s.Phone2??"";
+            row["Phone No3"]=s.Phone3??"";
+            row["Phone No4"]=s.Phone4??"";
+            table.Rows.Add(row);
+        }
+
+        return table;
+    }
+
+    private string BuildExportFilterSummary()
+    {
+        var parts=new List<string>();
+        var q=(search.Text??"").Trim();
+        if(q.Length>0) parts.Add($"Search: {q}");
+        if(selectedGenders.Count>0) parts.Add($"Gender: {string.Join(", ",selectedGenders.OrderBy(x=>x))}");
+        if(selectedGrades.Count>0) parts.Add($"Grade: {string.Join(", ",selectedGrades.OrderBy(x=>x))}");
+        if(selectedRooms.Count>0) parts.Add($"Room: {string.Join(", ",selectedRooms.OrderBy(x=>x))}");
+        if(parts.Count==0) parts.Add("Filters: All students");
+        parts.Add($"Records: {shown.Count:#,0}");
+        return string.Join(" | ",parts);
+    }
+
     private async Task Export(string ext)
     {
         try
         {
-            var table=ExcelRepository.LoadStudents();
-            var path=MainWindow.ExportPath("Student_Search",ext);
-            if(ext=="xlsx")ReportExportService.ExportStudentsExcel(path,table,"Student Search",$"Records: {table.Rows.Count:#,0}");
-            else ReportExportService.ExportStudentsPdf(path,table,"Student Search",$"Records: {table.Rows.Count:#,0}");
-            await Ui.Alert(this,"Export Complete",path);
+            // Export exactly the current Search Students view, never reload the full database here.
+            var table=BuildCurrentViewTable();
+            var summary=BuildExportFilterSummary();
+            var path=MainWindow.ExportPath("Student_Search_Filtered",ext);
+            if(ext=="xlsx")
+                ReportExportService.ExportStudentsExcel(path,table,"Student Search",summary);
+            else
+                ReportExportService.ExportStudentsPdf(path,table,"Student Search",summary);
+            await Ui.Alert(this,"Export Complete",$"{table.Rows.Count:#,0} displayed students exported.\n{path}");
         }
         catch(Exception ex){await Ui.Alert(this,"Export Error",ex.Message);}
     }
