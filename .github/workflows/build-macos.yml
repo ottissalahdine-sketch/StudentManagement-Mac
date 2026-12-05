@@ -73,15 +73,15 @@ jobs:
           file "RELEASE_MACOS_ARM64/Student Management.app/Contents/MacOS/StudentManagement"
           codesign --verify --deep --strict "RELEASE_MACOS_ARM64/Student Management.app"
 
-      - name: Prepare V10 package
+      - name: Prepare V11 package
         shell: bash
         run: |
-          cp RELEASE_MACOS_ARM64/StudentManagement_macOS_AppleSilicon.zip RELEASE_MACOS_ARM64/StudentManagement_Mac_AppleSilicon_V10.zip
+          cp RELEASE_MACOS_ARM64/StudentManagement_macOS_AppleSilicon.zip RELEASE_MACOS_ARM64/StudentManagement_Mac_AppleSilicon_V11.zip
 
       - name: Upload finished Mac application
         uses: actions/upload-artifact@v4
         with:
-          name: StudentManagement-Mac-AppleSilicon-V10
-          path: RELEASE_MACOS_ARM64/StudentManagement_Mac_AppleSilicon_V10.zip
+          name: StudentManagement-Mac-AppleSilicon-V11
+          path: RELEASE_MACOS_ARM64/StudentManagement_Mac_AppleSilicon_V11.zip
           if-no-files-found: error
           retention-days: 30
