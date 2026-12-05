@@ -527,10 +527,13 @@ public sealed class DashboardWindow : Window
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
         Background=MainWindow.PremiumBackground();
 
-        MainWindow.Add(summary,"Grade","Grade",150);
-        MainWindow.Add(summary,"Male","Male",100);
-        MainWindow.Add(summary,"Female","Female",100);
-        MainWindow.Add(summary,"Total","Total",100);
+        MainWindow.Add(summary,"Grade","Grade",115);
+        MainWindow.Add(summary,"Male","Male",70);
+        MainWindow.Add(summary,"Male %","MalePercent",82);
+        MainWindow.Add(summary,"Female","Female",70);
+        MainWindow.Add(summary,"Female %","FemalePercent",82);
+        MainWindow.Add(summary,"Total","Total",70);
+        MainWindow.Add(summary,"Share %","SharePercent",82);
         summary.RowHeight=27;
         summary.ColumnHeaderHeight=32;
         summary.HorizontalAlignment=HorizontalAlignment.Stretch;
@@ -546,6 +549,7 @@ public sealed class DashboardWindow : Window
     {
         var back=MainWindow.SecondaryButton("← BACK"); back.Click+=(_,_)=>Close();
         var refresh=MainWindow.PrimaryButton("REFRESH"); refresh.Click+=(_,_)=>Load();
+        var pdf=MainWindow.LightButton("EXPORT PDF"); pdf.Click+=async(_,_)=>await ExportDashboardPdf();
         var close=MainWindow.LightButton("CLOSE"); close.Click+=(_,_)=>Close();
         var clear=MainWindow.LightButton("CLEAR FILTERS");
         clear.Click+=(_,_)=>{gender.SelectedIndex=0;grade.SelectedIndex=0;room.SelectedIndex=0;};
@@ -581,7 +585,7 @@ public sealed class DashboardWindow : Window
             new TextBlock{Text="STUDENT DASHBOARD",FontSize=26,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#FFFFFF")},
             new TextBlock{Text="Population intelligence · live filters · grade and room analysis",FontSize=11,Foreground=new SolidColorBrush(Color.FromArgb(205,235,244,255))}
         }});
-        var actions=MainWindow.Row(back,refresh,close);
+        var actions=MainWindow.Row(back,refresh,pdf,close);
         actions.VerticalAlignment=VerticalAlignment.Center;
         actions.SetValue(Grid.ColumnProperty,1);
         heroContent.Children.Add(actions);
@@ -799,16 +803,55 @@ public sealed class DashboardWindow : Window
         femaleLegend.Text=$"Female   {female:#,0}   ·   {(total>0?(100.0*female/total):0):0.0}%";
 
         var gc=rows.GroupBy(r=>S(r,"Grade")).Where(g=>g.Key.Length>0).OrderBy(g=>g.Key).Select(g=>(g.Key,g.Count())).ToArray();
-        FillChart(gradeChart,gc,Math.Max(1,gc.Select(x=>x.Item2).DefaultIfEmpty(1).Max()),"#7452C8","#A891E3");
+        FillChart(gradeChart,gc,total,"#7452C8","#A891E3");
 
         var rc=rows.GroupBy(r=>S(r,"Room")).Where(g=>g.Key.Length>0).OrderBy(g=>g.Key).Select(g=>(g.Key,g.Count())).ToArray();
-        FillChart(roomChart,rc,Math.Max(1,rc.Select(x=>x.Item2).DefaultIfEmpty(1).Max()),"#1689C4","#6BC4E8");
+        FillChart(roomChart,rc,total,"#1689C4","#6BC4E8");
 
         var gradeRows=rows.GroupBy(r=>S(r,"Grade")).Where(g=>g.Key.Length>0).OrderBy(g=>g.Key)
-            .Select(g=>new GradeSummary{Grade=g.Key,Male=g.Count(IsMale),Female=g.Count(IsFemale),Total=g.Count()}).ToList();
+            .Select(g=>{
+                var gt=g.Count();
+                var gm=g.Count(IsMale);
+                var gf=g.Count(IsFemale);
+                return new GradeSummary{
+                    Grade=g.Key,
+                    Male=gm,
+                    MalePercent=$"{(gt>0?100.0*gm/gt:0):0.0}%",
+                    Female=gf,
+                    FemalePercent=$"{(gt>0?100.0*gf/gt:0):0.0}%",
+                    Total=gt,
+                    SharePercent=$"{(total>0?100.0*gt/total:0):0.0}%"
+                };
+            }).ToList();
         summary.ItemsSource=gradeRows;
 
         status.Text=$"Showing {total:#,0} students · {gradeRows.Count:#,0} grades · {_gender} · {_grade} · {_room}";
+    }
+
+    private DataTable BuildFilteredDashboardTable()
+    {
+        var table=_all.Clone();
+        foreach(var row in Filtered().ToList())
+            table.ImportRow(row);
+        return table;
+    }
+
+    private string DashboardFilterSummary()
+        =>$"Gender: {_gender} | Grade: {_grade} | Room: {_room} | Records: {Filtered().Count():#,0}";
+
+    private async Task ExportDashboardPdf()
+    {
+        try
+        {
+            var table=BuildFilteredDashboardTable();
+            var path=MainWindow.ExportPath("Student_Dashboard_Filtered","pdf");
+            ReportExportService.ExportDashboardPdf(path,table,DashboardFilterSummary());
+            await MainWindow.OpenPdfAfterExport(this,path);
+        }
+        catch(Exception ex)
+        {
+            await Ui.Alert(this,"Dashboard PDF Error",ex.Message);
+        }
     }
 
     private static bool IsMale(DataRow r)
@@ -866,12 +909,13 @@ public sealed class DashboardWindow : Window
         return card;
     }
 
-    private void FillChart(StackPanel panel,IEnumerable<(string,int)> data,int max,string from,string to)
+    private void FillChart(StackPanel panel,IEnumerable<(string,int)> data,int filteredTotal,string from,string to)
     {
         panel.Children.Clear();
         foreach(var (label,value) in data.Take(18))
         {
-            var row=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("74,*,42"),Margin=new Thickness(0,1)};
+            var percent=filteredTotal>0?100.0*value/filteredTotal:0;
+            var row=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("74,*,90"),Margin=new Thickness(0,1)};
             var l=new TextBlock{
                 Text=label,FontSize=10,FontWeight=FontWeight.SemiBold,
                 TextTrimming=TextTrimming.CharacterEllipsis,VerticalAlignment=VerticalAlignment.Center,
@@ -885,7 +929,8 @@ public sealed class DashboardWindow : Window
                 VerticalAlignment=VerticalAlignment.Center
             });
 
-            var proportion=Math.Clamp(value/(double)Math.Max(1,max),0,1);
+            // Bar length is the actual percentage share of the current filtered population.
+            var proportion=Math.Clamp(percent/100.0,0,1);
             var fillGrid=new Grid{
                 ColumnDefinitions=new ColumnDefinitions{
                     new ColumnDefinition(new GridLength(Math.Max(0.001,proportion),GridUnitType.Star)),
@@ -904,7 +949,7 @@ public sealed class DashboardWindow : Window
             row.Children.Add(track);
 
             var v=new TextBlock{
-                Text=value.ToString("#,0"),FontSize=10,FontWeight=FontWeight.Bold,
+                Text=$"{value:#,0} · {percent:0.0}%",FontSize=10,FontWeight=FontWeight.Bold,
                 HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Center,
                 Foreground=MainWindow.Brush("#0E2554")
             };
@@ -918,8 +963,11 @@ public sealed class DashboardWindow : Window
     {
         public string Grade{get;set;}="";
         public int Male{get;set;}
+        public string MalePercent{get;set;}="";
         public int Female{get;set;}
+        public string FemalePercent{get;set;}="";
         public int Total{get;set;}
+        public string SharePercent{get;set;}="";
     }
 }
 
