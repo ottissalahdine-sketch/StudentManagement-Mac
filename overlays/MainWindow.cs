@@ -536,13 +536,13 @@ public sealed class DashboardWindow : Window
         summary.Columns.Add(new DataGridTextColumn{Header="Female %",Binding=new Binding("FemalePercent"),Width=DataGridLength.Auto,MinWidth=92});
         summary.Columns.Add(new DataGridTextColumn{Header="Total",Binding=new Binding("Total"),Width=DataGridLength.Auto,MinWidth=70});
         summary.Columns.Add(new DataGridTextColumn{Header="Share %",Binding=new Binding("SharePercent"),Width=new DataGridLength(1,DataGridLengthUnitType.Star),MinWidth=88});
-        summary.RowHeight=20;
-        summary.ColumnHeaderHeight=28;
+        summary.RowHeight=18;
+        summary.ColumnHeaderHeight=26;
         summary.HorizontalAlignment=HorizontalAlignment.Stretch;
         summary.VerticalAlignment=VerticalAlignment.Stretch;
-        summary.FontSize=10.5;
+        summary.FontSize=10.2;
         summary.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty,ScrollBarVisibility.Disabled);
-        summary.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty,ScrollBarVisibility.Auto);
+        summary.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty,ScrollBarVisibility.Disabled);
 
         Content=Build();
         MainWindow.ApplyPremiumWindow(this);
@@ -564,7 +564,7 @@ public sealed class DashboardWindow : Window
 
         var root=new Grid{
             Margin=new Thickness(16),
-            RowDefinitions=RowDefinitions.Parse("Auto,Auto,Auto,410,Auto")
+            RowDefinitions=RowDefinitions.Parse("Auto,Auto,Auto,398,Auto")
         };
 
         var heroLayer=new Grid{ClipToBounds=true};
@@ -640,10 +640,10 @@ public sealed class DashboardWindow : Window
 
         var body=new Grid{
             Margin=new Thickness(0,1,0,6),
-            Height=410,
+            Height=398,
             // The screenshot shows the content itself is compact; don't stretch it to the screen height.
             ColumnDefinitions=ColumnDefinitions.Parse("0.80*,0.94*,1.36*"),
-            RowDefinitions=RowDefinitions.Parse("235,175")
+            RowDefinitions=RowDefinitions.Parse("226,172")
         };
 
         var donutStage=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("178,*")};
