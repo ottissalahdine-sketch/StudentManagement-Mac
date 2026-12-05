@@ -529,15 +529,15 @@ public sealed class DashboardWindow : Window
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
         Background=MainWindow.PremiumBackground();
 
-        summary.Columns.Add(new DataGridTextColumn{Header="Grade",Binding=new Binding("Grade"),Width=new DataGridLength(1.05,DataGridLengthUnitType.Star),MinWidth=72});
-        summary.Columns.Add(new DataGridTextColumn{Header="Male",Binding=new Binding("Male"),Width=new DataGridLength(0.78,DataGridLengthUnitType.Star),MinWidth=58});
-        summary.Columns.Add(new DataGridTextColumn{Header="Male %",Binding=new Binding("MalePercent"),Width=new DataGridLength(0.92,DataGridLengthUnitType.Star),MinWidth=72});
-        summary.Columns.Add(new DataGridTextColumn{Header="Female",Binding=new Binding("Female"),Width=new DataGridLength(0.86,DataGridLengthUnitType.Star),MinWidth=66});
-        summary.Columns.Add(new DataGridTextColumn{Header="Female %",Binding=new Binding("FemalePercent"),Width=new DataGridLength(1.0,DataGridLengthUnitType.Star),MinWidth=78});
-        summary.Columns.Add(new DataGridTextColumn{Header="Total",Binding=new Binding("Total"),Width=new DataGridLength(0.76,DataGridLengthUnitType.Star),MinWidth=58});
-        summary.Columns.Add(new DataGridTextColumn{Header="Share %",Binding=new Binding("SharePercent"),Width=new DataGridLength(0.96,DataGridLengthUnitType.Star),MinWidth=74});
+        summary.Columns.Add(new DataGridTextColumn{Header="Grade",Binding=new Binding("Grade"),Width=DataGridLength.Auto,MinWidth=82});
+        summary.Columns.Add(new DataGridTextColumn{Header="Male",Binding=new Binding("Male"),Width=DataGridLength.Auto,MinWidth=70});
+        summary.Columns.Add(new DataGridTextColumn{Header="Male %",Binding=new Binding("MalePercent"),Width=DataGridLength.Auto,MinWidth=82});
+        summary.Columns.Add(new DataGridTextColumn{Header="Female",Binding=new Binding("Female"),Width=DataGridLength.Auto,MinWidth=78});
+        summary.Columns.Add(new DataGridTextColumn{Header="Female %",Binding=new Binding("FemalePercent"),Width=DataGridLength.Auto,MinWidth=92});
+        summary.Columns.Add(new DataGridTextColumn{Header="Total",Binding=new Binding("Total"),Width=DataGridLength.Auto,MinWidth=70});
+        summary.Columns.Add(new DataGridTextColumn{Header="Share %",Binding=new Binding("SharePercent"),Width=new DataGridLength(1,DataGridLengthUnitType.Star),MinWidth=88});
         summary.RowHeight=20;
-        summary.ColumnHeaderHeight=26;
+        summary.ColumnHeaderHeight=28;
         summary.HorizontalAlignment=HorizontalAlignment.Stretch;
         summary.VerticalAlignment=VerticalAlignment.Stretch;
         summary.FontSize=10.5;
@@ -642,7 +642,7 @@ public sealed class DashboardWindow : Window
             Margin=new Thickness(0,1,0,6),
             Height=410,
             // The screenshot shows the content itself is compact; don't stretch it to the screen height.
-            ColumnDefinitions=ColumnDefinitions.Parse("0.82*,1.04*,1.24*"),
+            ColumnDefinitions=ColumnDefinitions.Parse("0.80*,0.94*,1.36*"),
             RowDefinitions=RowDefinitions.Parse("235,175")
         };
 
