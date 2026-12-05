@@ -512,11 +512,11 @@ public sealed class DashboardWindow : Window
     private DataTable _all=new();
     private string _gender="All",_grade="All",_room="All";
     private readonly ComboBox gender=new(){MinWidth=145,MinHeight=36},grade=new(){MinWidth=145,MinHeight=36},room=new(){MinWidth=145,MinHeight=36};
-    private readonly WrapPanel kpis=new(){HorizontalAlignment=HorizontalAlignment.Stretch};
-    private readonly StackPanel gradeChart=new(){Spacing=7};
-    private readonly StackPanel roomChart=new(){Spacing=7};
+    private readonly Grid kpis=new(){HorizontalAlignment=HorizontalAlignment.Stretch};
+    private readonly StackPanel gradeChart=new(){Spacing=5};
+    private readonly StackPanel roomChart=new(){Spacing=5};
     private readonly DataGrid summary=MainWindow.GridBase();
-    private readonly DonutChart genderPie=new(){MinWidth=200,MinHeight=200,Width=210,Height=210,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
+    private readonly DonutChart genderPie=new(){MinWidth=160,MinHeight=160,Width=170,Height=170,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
     private readonly TextBlock maleLegend=new(){FontWeight=FontWeight.SemiBold,Foreground=MainWindow.Brush("#334155")};
     private readonly TextBlock femaleLegend=new(){FontWeight=FontWeight.SemiBold,Foreground=MainWindow.Brush("#334155")};
     private readonly TextBlock status=new(){Foreground=MainWindow.Brush("#64748B"),FontSize=11};
@@ -524,24 +524,20 @@ public sealed class DashboardWindow : Window
     public DashboardWindow()
     {
         Title="Dashboard";
-        Width=1380; Height=880; MinWidth=1040; MinHeight=700;
+        Width=1480; Height=800; MinWidth=1280; MinHeight=720;
+        MaxWidth=1560; MaxHeight=850;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
         Background=MainWindow.PremiumBackground();
 
-        MainWindow.Add(summary,"Grade","Grade",66);
-        MainWindow.Add(summary,"Male","Male",52);
-        MainWindow.Add(summary,"Male %","MalePercent",62);
-        MainWindow.Add(summary,"Female","Female",58);
-        MainWindow.Add(summary,"Female %","FemalePercent",68);
-        MainWindow.Add(summary,"Total","Total",52);
-        summary.Columns.Add(new DataGridTextColumn{
-            Header="Share %",
-            Binding=new Binding("SharePercent"),
-            Width=new DataGridLength(1,DataGridLengthUnitType.Star),
-            MinWidth=64
-        });
-        summary.RowHeight=27;
-        summary.ColumnHeaderHeight=32;
+        summary.Columns.Add(new DataGridTextColumn{Header="Grade",Binding=new Binding("Grade"),Width=new DataGridLength(1.05,DataGridLengthUnitType.Star),MinWidth=72});
+        summary.Columns.Add(new DataGridTextColumn{Header="Male",Binding=new Binding("Male"),Width=new DataGridLength(0.78,DataGridLengthUnitType.Star),MinWidth=58});
+        summary.Columns.Add(new DataGridTextColumn{Header="Male %",Binding=new Binding("MalePercent"),Width=new DataGridLength(0.92,DataGridLengthUnitType.Star),MinWidth=72});
+        summary.Columns.Add(new DataGridTextColumn{Header="Female",Binding=new Binding("Female"),Width=new DataGridLength(0.86,DataGridLengthUnitType.Star),MinWidth=66});
+        summary.Columns.Add(new DataGridTextColumn{Header="Female %",Binding=new Binding("FemalePercent"),Width=new DataGridLength(1.0,DataGridLengthUnitType.Star),MinWidth=78});
+        summary.Columns.Add(new DataGridTextColumn{Header="Total",Binding=new Binding("Total"),Width=new DataGridLength(0.76,DataGridLengthUnitType.Star),MinWidth=58});
+        summary.Columns.Add(new DataGridTextColumn{Header="Share %",Binding=new Binding("SharePercent"),Width=new DataGridLength(0.96,DataGridLengthUnitType.Star),MinWidth=74});
+        summary.RowHeight=23;
+        summary.ColumnHeaderHeight=30;
         summary.HorizontalAlignment=HorizontalAlignment.Stretch;
         summary.VerticalAlignment=VerticalAlignment.Stretch;
         summary.FontSize=10.5;
@@ -550,7 +546,6 @@ public sealed class DashboardWindow : Window
 
         Content=Build();
         MainWindow.ApplyPremiumWindow(this);
-        Opened+=(_,_)=>WindowState=WindowState.Maximized;
         Load();
     }
 
@@ -568,8 +563,8 @@ public sealed class DashboardWindow : Window
         room.SelectionChanged+=(_,_)=>{_room=room.SelectedItem?.ToString()??"All";Render();};
 
         var root=new Grid{
-            Margin=new Thickness(18),
-            RowDefinitions=RowDefinitions.Parse("Auto,Auto,Auto,*,Auto")
+            Margin=new Thickness(16),
+            RowDefinitions=RowDefinitions.Parse("Auto,Auto,Auto,440,Auto")
         };
 
         var heroLayer=new Grid{ClipToBounds=true};
@@ -600,12 +595,12 @@ public sealed class DashboardWindow : Window
         heroContent.Children.Add(actions);
         heroLayer.Children.Add(heroContent);
 
-        var hero=new Border{Height=94,CornerRadius=new CornerRadius(24),Child=heroLayer};
+        var hero=new Border{Height=86,CornerRadius=new CornerRadius(22),Child=heroLayer};
         root.Children.Add(hero);
 
         var filters=new Border{
-            Margin=new Thickness(0,10,0,9),
-            Padding=new Thickness(14,10),
+            Margin=new Thickness(0,8,0,7),
+            Padding=new Thickness(12,7),
             CornerRadius=new CornerRadius(18),
             Background=MainWindow.PremiumGradient("#FFFFFF","#F8FBFD"),
             BorderBrush=MainWindow.Brush("#D8E2EC"),
@@ -639,31 +634,32 @@ public sealed class DashboardWindow : Window
         filters.SetValue(Grid.RowProperty,1);
         root.Children.Add(filters);
 
-        kpis.Margin=new Thickness(0,0,0,8);
+        kpis.Margin=new Thickness(0,0,0,7);
         kpis.SetValue(Grid.RowProperty,2);
         root.Children.Add(kpis);
 
         var body=new Grid{
-            Margin=new Thickness(0,2,0,7),
-            // Compact analytics column on the left; full-height grade analysis and summary beside it.
-            ColumnDefinitions=ColumnDefinitions.Parse("0.78*,1.02*,1.18*"),
-            RowDefinitions=RowDefinitions.Parse("0.48*,0.52*")
+            Margin=new Thickness(0,1,0,6),
+            Height=440,
+            // The screenshot shows the content itself is compact; don't stretch it to the screen height.
+            ColumnDefinitions=ColumnDefinitions.Parse("0.82*,1.04*,1.24*"),
+            RowDefinitions=RowDefinitions.Parse("252,188")
         };
 
-        var donutStage=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("190,*")};
+        var donutStage=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("178,*")};
         var donutGlow=new Border{
-            Width=220,Height=220,CornerRadius=new CornerRadius(110),
+            Width=174,Height=174,CornerRadius=new CornerRadius(87),
             Background=MainWindow.PremiumGradient("#F1F8F7","#EEF2FB"),
             HorizontalAlignment=HorizontalAlignment.Center,
             VerticalAlignment=VerticalAlignment.Center
         };
         donutStage.Children.Add(donutGlow);
         donutStage.Children.Add(genderPie);
-        var legendPanel=new StackPanel{Margin=new Thickness(10,6,0,0),Spacing=9,VerticalAlignment=VerticalAlignment.Center};
+        var legendPanel=new StackPanel{Margin=new Thickness(7,3,0,0),Spacing=7,VerticalAlignment=VerticalAlignment.Center};
         legendPanel.Children.Add(Legend("#008F80",maleLegend));
         legendPanel.Children.Add(Legend("#E4518A",femaleLegend));
         legendPanel.Children.Add(new Border{
-            Margin=new Thickness(0,8,0,0),Padding=new Thickness(10,7),
+            Margin=new Thickness(0,5,0,0),Padding=new Thickness(8,5),
             CornerRadius=new CornerRadius(12),Background=MainWindow.Brush("#F3F7FA"),
             Child=new TextBlock{Text="Updates instantly with the active filters",FontSize=10,Foreground=MainWindow.Brush("#64748B"),TextWrapping=TextWrapping.Wrap}
         });
@@ -725,9 +721,9 @@ public sealed class DashboardWindow : Window
     {
         var grid=new Grid{RowDefinitions=RowDefinitions.Parse("Auto,*")};
 
-        var header=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("Auto,*"),Margin=new Thickness(0,0,0,8)};
+        var header=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("Auto,*"),Margin=new Thickness(0,0,0,5)};
         header.Children.Add(new Border{
-            Width=5,Height=34,CornerRadius=new CornerRadius(3),
+            Width=5,Height=28,CornerRadius=new CornerRadius(3),
             Background=MainWindow.Brush(accent),
             VerticalAlignment=VerticalAlignment.Center
         });
@@ -742,7 +738,7 @@ public sealed class DashboardWindow : Window
         body.SetValue(Grid.RowProperty,1);
         grid.Children.Add(body);
 
-        var card=MainWindow.Card(grid,new Thickness(12),"#FFFFFF");
+        var card=MainWindow.Card(grid,new Thickness(10),"#FFFFFF");
         card.CornerRadius=new CornerRadius(19);
         card.BorderBrush=MainWindow.Brush("#DCE5ED");
         card.Effect=MainWindow.PremiumShadow(0.10,18,0,5);
@@ -800,14 +796,23 @@ public sealed class DashboardWindow : Window
         int total=rows.Count,male=rows.Count(IsMale),female=rows.Count(IsFemale);
 
         kpis.Children.Clear();
-        foreach(var kv in new[]{
+        kpis.ColumnDefinitions.Clear();
+        for(var i=0;i<5;i++)
+            kpis.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1,GridUnitType.Star)));
+
+        var kpiData=new[]{
             ("TOTAL STUDENTS",total.ToString("#,0")),
             ("MALE",male.ToString("#,0")),
             ("FEMALE",female.ToString("#,0")),
             ("GRADES",rows.Select(r=>S(r,"Grade")).Where(x=>x.Length>0).Distinct().Count().ToString()),
             ("ROOMS",rows.Select(r=>S(r,"Room")).Where(x=>x.Length>0).Distinct().Count().ToString())
-        })
-            kpis.Children.Add(Kpi(kv.Item1,kv.Item2));
+        };
+        for(var i=0;i<kpiData.Length;i++)
+        {
+            var card=Kpi(kpiData[i].Item1,kpiData[i].Item2);
+            card.SetValue(Grid.ColumnProperty,i);
+            kpis.Children.Add(card);
+        }
 
         genderPie.Male=male;genderPie.Female=female;genderPie.InvalidateVisual();
         maleLegend.Text=$"Male   {male:#,0}   ·   {(total>0?(100.0*male/total):0):0.0}%";
@@ -911,14 +916,16 @@ public sealed class DashboardWindow : Window
         icon.SetValue(Grid.ColumnProperty,1);top.Children.Add(icon);
 
         var card=new Border{
-            MinWidth=176,Margin=new Thickness(0,0,9,0),
-            Padding=new Thickness(14,11),
+            Margin=new Thickness(0,0,7,0),
+            Height=78,
+            HorizontalAlignment=HorizontalAlignment.Stretch,
+            Padding=new Thickness(12,9),
             CornerRadius=new CornerRadius(18),
             Background=MainWindow.PremiumGradient(theme.from,theme.to),
             Effect=MainWindow.PremiumShadow(0.16,18,0,5),
             Child=new StackPanel{Spacing=2,Children={
                 top,
-                new TextBlock{Text=value,FontSize=26,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#FFFFFF")},
+                new TextBlock{Text=value,FontSize=23,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#FFFFFF")},
                 new TextBlock{Text=label,FontSize=9,FontWeight=FontWeight.SemiBold,Foreground=new SolidColorBrush(Color.FromArgb(210,255,255,255))}
             }}
         };
@@ -931,7 +938,7 @@ public sealed class DashboardWindow : Window
         foreach(var (label,value) in data.Take(18))
         {
             var percent=filteredTotal>0?100.0*value/filteredTotal:0;
-            var row=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("58,*,96"),Margin=new Thickness(0,1)};
+            var row=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("56,*,94"),Margin=new Thickness(0,0.5)};
             var l=new TextBlock{
                 Text=label,FontSize=10,FontWeight=FontWeight.SemiBold,
                 TextTrimming=TextTrimming.CharacterEllipsis,VerticalAlignment=VerticalAlignment.Center,
@@ -939,9 +946,9 @@ public sealed class DashboardWindow : Window
             };
             row.Children.Add(l);
 
-            var track=new Grid{Height=12,VerticalAlignment=VerticalAlignment.Center};
+            var track=new Grid{Height=10,VerticalAlignment=VerticalAlignment.Center};
             track.Children.Add(new Border{
-                Height=8,CornerRadius=new CornerRadius(4),Background=MainWindow.Brush("#EDF2F6"),
+                Height=7,CornerRadius=new CornerRadius(4),Background=MainWindow.Brush("#EDF2F6"),
                 VerticalAlignment=VerticalAlignment.Center
             });
 
@@ -954,7 +961,7 @@ public sealed class DashboardWindow : Window
                 }
             };
             var fill=new Border{
-                Height=8,CornerRadius=new CornerRadius(4),
+                Height=7,CornerRadius=new CornerRadius(4),
                 Background=MainWindow.PremiumGradient(from,to),
                 VerticalAlignment=VerticalAlignment.Center,
                 Effect=MainWindow.PremiumShadow(0.10,7,0,2)
