@@ -39,7 +39,7 @@ public sealed class StudentFormWindow : Window
         Width=820; Height=690;
         MinWidth=720; MinHeight=620;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
-        Background=MainWindow.Brush("#EEF3F8");
+        Background=MainWindow.PremiumBackground();
 
         gender.ItemsSource=new[]{"Male","Female"};
         grade.ItemsSource=Grades;
@@ -65,6 +65,7 @@ public sealed class StudentFormWindow : Window
         }
 
         Content=Build();
+        MainWindow.ApplyPremiumWindow(this);
     }
 
     private Control Build()
