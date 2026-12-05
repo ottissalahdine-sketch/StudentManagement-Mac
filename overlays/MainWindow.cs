@@ -516,7 +516,7 @@ public sealed class DashboardWindow : Window
     private readonly StackPanel gradeChart=new(){Spacing=5};
     private readonly StackPanel roomChart=new(){Spacing=5};
     private readonly DataGrid summary=MainWindow.GridBase();
-    private readonly DonutChart genderPie=new(){MinWidth=160,MinHeight=160,Width=170,Height=170,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
+    private readonly DonutChart genderPie=new(){MinWidth=150,MinHeight=150,Width=158,Height=158,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
     private readonly TextBlock maleLegend=new(){FontWeight=FontWeight.SemiBold,Foreground=MainWindow.Brush("#334155")};
     private readonly TextBlock femaleLegend=new(){FontWeight=FontWeight.SemiBold,Foreground=MainWindow.Brush("#334155")};
     private readonly TextBlock status=new(){Foreground=MainWindow.Brush("#64748B"),FontSize=11};
@@ -524,8 +524,8 @@ public sealed class DashboardWindow : Window
     public DashboardWindow()
     {
         Title="Dashboard";
-        Width=1480; Height=800; MinWidth=1280; MinHeight=720;
-        MaxWidth=1560; MaxHeight=850;
+        Width=1460; Height=765; MinWidth=1260; MinHeight=700;
+        MaxWidth=1540; MaxHeight=820;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
         Background=MainWindow.PremiumBackground();
 
@@ -536,8 +536,8 @@ public sealed class DashboardWindow : Window
         summary.Columns.Add(new DataGridTextColumn{Header="Female %",Binding=new Binding("FemalePercent"),Width=new DataGridLength(1.0,DataGridLengthUnitType.Star),MinWidth=78});
         summary.Columns.Add(new DataGridTextColumn{Header="Total",Binding=new Binding("Total"),Width=new DataGridLength(0.76,DataGridLengthUnitType.Star),MinWidth=58});
         summary.Columns.Add(new DataGridTextColumn{Header="Share %",Binding=new Binding("SharePercent"),Width=new DataGridLength(0.96,DataGridLengthUnitType.Star),MinWidth=74});
-        summary.RowHeight=23;
-        summary.ColumnHeaderHeight=30;
+        summary.RowHeight=20;
+        summary.ColumnHeaderHeight=26;
         summary.HorizontalAlignment=HorizontalAlignment.Stretch;
         summary.VerticalAlignment=VerticalAlignment.Stretch;
         summary.FontSize=10.5;
@@ -564,7 +564,7 @@ public sealed class DashboardWindow : Window
 
         var root=new Grid{
             Margin=new Thickness(16),
-            RowDefinitions=RowDefinitions.Parse("Auto,Auto,Auto,440,Auto")
+            RowDefinitions=RowDefinitions.Parse("Auto,Auto,Auto,410,Auto")
         };
 
         var heroLayer=new Grid{ClipToBounds=true};
@@ -640,15 +640,15 @@ public sealed class DashboardWindow : Window
 
         var body=new Grid{
             Margin=new Thickness(0,1,0,6),
-            Height=440,
+            Height=410,
             // The screenshot shows the content itself is compact; don't stretch it to the screen height.
             ColumnDefinitions=ColumnDefinitions.Parse("0.82*,1.04*,1.24*"),
-            RowDefinitions=RowDefinitions.Parse("252,188")
+            RowDefinitions=RowDefinitions.Parse("235,175")
         };
 
         var donutStage=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("178,*")};
         var donutGlow=new Border{
-            Width=174,Height=174,CornerRadius=new CornerRadius(87),
+            Width=162,Height=162,CornerRadius=new CornerRadius(81),
             Background=MainWindow.PremiumGradient("#F1F8F7","#EEF2FB"),
             HorizontalAlignment=HorizontalAlignment.Center,
             VerticalAlignment=VerticalAlignment.Center
@@ -901,7 +901,7 @@ public sealed class DashboardWindow : Window
         };
 
         var icon=new Border{
-            Width=34,Height=34,CornerRadius=new CornerRadius(11),
+            Width=28,Height=28,CornerRadius=new CornerRadius(9),
             Background=new SolidColorBrush(Color.FromArgb(28,255,255,255)),
             Child=new TextBlock{
                 Text=theme.icon,FontSize=13,FontWeight=FontWeight.Bold,
@@ -917,7 +917,7 @@ public sealed class DashboardWindow : Window
 
         var card=new Border{
             Margin=new Thickness(0,0,7,0),
-            Height=78,
+            Height=82,
             HorizontalAlignment=HorizontalAlignment.Stretch,
             Padding=new Thickness(12,9),
             CornerRadius=new CornerRadius(18),
@@ -925,7 +925,7 @@ public sealed class DashboardWindow : Window
             Effect=MainWindow.PremiumShadow(0.16,18,0,5),
             Child=new StackPanel{Spacing=2,Children={
                 top,
-                new TextBlock{Text=value,FontSize=23,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#FFFFFF")},
+                new TextBlock{Text=value,FontSize=21,FontWeight=FontWeight.Bold,Foreground=MainWindow.Brush("#FFFFFF")},
                 new TextBlock{Text=label,FontSize=9,FontWeight=FontWeight.SemiBold,Foreground=new SolidColorBrush(Color.FromArgb(210,255,255,255))}
             }}
         };
