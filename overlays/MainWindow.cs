@@ -528,17 +528,25 @@ public sealed class DashboardWindow : Window
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
         Background=MainWindow.PremiumBackground();
 
-        MainWindow.Add(summary,"Grade","Grade",115);
-        MainWindow.Add(summary,"Male","Male",70);
-        MainWindow.Add(summary,"Male %","MalePercent",82);
-        MainWindow.Add(summary,"Female","Female",70);
-        MainWindow.Add(summary,"Female %","FemalePercent",82);
-        MainWindow.Add(summary,"Total","Total",70);
-        MainWindow.Add(summary,"Share %","SharePercent",82);
+        MainWindow.Add(summary,"Grade","Grade",66);
+        MainWindow.Add(summary,"Male","Male",52);
+        MainWindow.Add(summary,"Male %","MalePercent",62);
+        MainWindow.Add(summary,"Female","Female",58);
+        MainWindow.Add(summary,"Female %","FemalePercent",68);
+        MainWindow.Add(summary,"Total","Total",52);
+        summary.Columns.Add(new DataGridTextColumn{
+            Header="Share %",
+            Binding=new Binding("SharePercent"),
+            Width=new DataGridLength(1,DataGridLengthUnitType.Star),
+            MinWidth=64
+        });
         summary.RowHeight=27;
         summary.ColumnHeaderHeight=32;
         summary.HorizontalAlignment=HorizontalAlignment.Stretch;
         summary.VerticalAlignment=VerticalAlignment.Stretch;
+        summary.FontSize=10.5;
+        summary.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty,ScrollBarVisibility.Disabled);
+        summary.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty,ScrollBarVisibility.Auto);
 
         Content=Build();
         MainWindow.ApplyPremiumWindow(this);
@@ -571,7 +579,7 @@ public sealed class DashboardWindow : Window
             Effect=MainWindow.PremiumShadow(0.20,22,0,7)
         });
         heroLayer.Children.Add(new Border{
-            Width=220,Height=220,CornerRadius=new CornerRadius(110),
+            Width=188,Height=188,CornerRadius=new CornerRadius(94),
             HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,
             Margin=new Thickness(0,-130,-55,0),
             Background=MainWindow.PremiumGradient("#18A690","#0A7B78"),Opacity=0.34
@@ -637,11 +645,12 @@ public sealed class DashboardWindow : Window
 
         var body=new Grid{
             Margin=new Thickness(0,2,0,7),
-            ColumnDefinitions=ColumnDefinitions.Parse("1.0*,1.35*"),
-            RowDefinitions=RowDefinitions.Parse("0.46*,0.54*")
+            // Compact analytics column on the left; full-height grade analysis and summary beside it.
+            ColumnDefinitions=ColumnDefinitions.Parse("0.78*,1.02*,1.18*"),
+            RowDefinitions=RowDefinitions.Parse("0.48*,0.52*")
         };
 
-        var donutStage=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("220,*")};
+        var donutStage=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("190,*")};
         var donutGlow=new Border{
             Width=220,Height=220,CornerRadius=new CornerRadius(110),
             Background=MainWindow.PremiumGradient("#F1F8F7","#EEF2FB"),
@@ -650,7 +659,7 @@ public sealed class DashboardWindow : Window
         };
         donutStage.Children.Add(donutGlow);
         donutStage.Children.Add(genderPie);
-        var legendPanel=new StackPanel{Margin=new Thickness(16,10,0,0),Spacing=12,VerticalAlignment=VerticalAlignment.Center};
+        var legendPanel=new StackPanel{Margin=new Thickness(10,6,0,0),Spacing=9,VerticalAlignment=VerticalAlignment.Center};
         legendPanel.Children.Add(Legend("#008F80",maleLegend));
         legendPanel.Children.Add(Legend("#E4518A",femaleLegend));
         legendPanel.Children.Add(new Border{
@@ -662,23 +671,24 @@ public sealed class DashboardWindow : Window
         donutStage.Children.Add(legendPanel);
 
         var genderCard=ChartCard("GENDER DISTRIBUTION","Student composition",donutStage,"#0D9488");
-        genderCard.Margin=new Thickness(0,0,7,7);
+        genderCard.Margin=new Thickness(0,0,6,6);
         body.Children.Add(genderCard);
 
-        var gradeCard=ChartCard("GRADE DISTRIBUTION","Students by academic grade",new ScrollViewer{Content=gradeChart},"#6D4BC3");
-        gradeCard.Margin=new Thickness(7,0,0,7);
-        gradeCard.SetValue(Grid.ColumnProperty,1);
-        body.Children.Add(gradeCard);
-
         var roomCard=ChartCard("ROOM DISTRIBUTION","Current room allocation",roomChart,"#1689C4");
-        roomCard.Margin=new Thickness(0,7,7,0);
+        roomCard.Margin=new Thickness(0,6,6,0);
         roomCard.SetValue(Grid.RowProperty,1);
         body.Children.Add(roomCard);
 
+        var gradeCard=ChartCard("GRADE DISTRIBUTION","Students by academic grade",gradeChart,"#6D4BC3");
+        gradeCard.Margin=new Thickness(6,0,6,0);
+        gradeCard.SetValue(Grid.ColumnProperty,1);
+        gradeCard.SetValue(Grid.RowSpanProperty,2);
+        body.Children.Add(gradeCard);
+
         var summaryCard=ChartCard("GRADE SUMMARY","Male, female and total by grade",summary,"#D87922");
-        summaryCard.Margin=new Thickness(7,7,0,0);
-        summaryCard.SetValue(Grid.ColumnProperty,1);
-        summaryCard.SetValue(Grid.RowProperty,1);
+        summaryCard.Margin=new Thickness(6,0,0,0);
+        summaryCard.SetValue(Grid.ColumnProperty,2);
+        summaryCard.SetValue(Grid.RowSpanProperty,2);
         body.Children.Add(summaryCard);
 
         body.SetValue(Grid.RowProperty,3);
@@ -916,7 +926,7 @@ public sealed class DashboardWindow : Window
         foreach(var (label,value) in data.Take(18))
         {
             var percent=filteredTotal>0?100.0*value/filteredTotal:0;
-            var row=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("74,*,90"),Margin=new Thickness(0,1)};
+            var row=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("58,*,96"),Margin=new Thickness(0,1)};
             var l=new TextBlock{
                 Text=label,FontSize=10,FontWeight=FontWeight.SemiBold,
                 TextTrimming=TextTrimming.CharacterEllipsis,VerticalAlignment=VerticalAlignment.Center,
@@ -1045,12 +1055,14 @@ public sealed class StudentsWindow : Window
     public StudentsWindow()
     {
         Title="Search Student";
-        Width=1420; Height=840; MinWidth=1040; MinHeight=640;
+        Width=1580; Height=900; MinWidth=1180; MinHeight=700;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
         ConfigureSearchGrid();
         grid.ItemsSource=shown;
-        SizeChanged+=(_,_)=>UpdateNameColumnWidth();
+        grid.FontSize=10.5;
+        SizeChanged+=(_,_)=>FitSearchColumns();
         Content=Build();
+        Opened+=(_,_)=>{WindowState=WindowState.Maximized;FitSearchColumns();};
         MainWindow.ApplyPremiumWindow(this);
         Load();
     }
@@ -1148,36 +1160,95 @@ public sealed class StudentsWindow : Window
     {
         grid.Columns.Clear();
 
-        grid.Columns.Add(new DataGridTextColumn{Header="Student No",Binding=new Binding("StudentNo"),Width=new DataGridLength(78)});
-        nameColumn=new DataGridTextColumn{Header="Name",Binding=new Binding("Name"),Width=new DataGridLength(220)};
+        grid.Columns.Add(new DataGridTextColumn{Header="Student No",Binding=new Binding("StudentNo"),Width=new DataGridLength(92)});
+        nameColumn=new DataGridTextColumn{Header="Name",Binding=new Binding("Name"),Width=new DataGridLength(260)};
         grid.Columns.Add(nameColumn);
-        grid.Columns.Add(new DataGridTextColumn{Header="Gender",Binding=new Binding("Gender"),Width=new DataGridLength(64)});
-        grid.Columns.Add(new DataGridTextColumn{Header="Iquama",Binding=new Binding("Iquama"),Width=new DataGridLength(92)});
-        grid.Columns.Add(new DataGridTextColumn{Header="Date of Birth",Binding=new Binding("DateOfBirth"),Width=new DataGridLength(92)});
-        grid.Columns.Add(new DataGridTextColumn{Header="Grade",Binding=new Binding("Grade"),Width=new DataGridLength(60)});
-        grid.Columns.Add(new DataGridTextColumn{Header="Room",Binding=new Binding("Room"),Width=new DataGridLength(52)});
-        grid.Columns.Add(new DataGridTextColumn{Header="Phone No",Binding=new Binding("Phone1"),Width=new DataGridLength(88)});
-        grid.Columns.Add(new DataGridTextColumn{Header="Phone No2",Binding=new Binding("Phone2"),Width=new DataGridLength(84)});
-        grid.Columns.Add(new DataGridTextColumn{Header="Phone No3",Binding=new Binding("Phone3"),Width=new DataGridLength(84)});
-        grid.Columns.Add(new DataGridTextColumn{Header="Phone No4",Binding=new Binding("Phone4"),Width=new DataGridLength(84)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Gender",Binding=new Binding("Gender"),Width=new DataGridLength(76)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Iquama",Binding=new Binding("Iquama"),Width=new DataGridLength(112)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Date of Birth",Binding=new Binding("DateOfBirth"),Width=new DataGridLength(108)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Grade",Binding=new Binding("Grade"),Width=new DataGridLength(68)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Room",Binding=new Binding("Room"),Width=new DataGridLength(64)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Phone No",Binding=new Binding("Phone1"),Width=new DataGridLength(104)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Phone No2",Binding=new Binding("Phone2"),Width=new DataGridLength(104)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Phone No3",Binding=new Binding("Phone3"),Width=new DataGridLength(104)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Phone No4",Binding=new Binding("Phone4"),Width=new DataGridLength(104)});
 
         grid.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty,ScrollBarVisibility.Disabled);
         grid.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty,ScrollBarVisibility.Auto);
     }
 
-    private void UpdateNameColumnWidth()
+    private static double SmartWidth(string header,IEnumerable<string?> values,double min,double max,double charWidth=7.0)
     {
-        if(nameColumn is null)return;
+        var maxChars=Math.Max(
+            header.Length,
+            values.Select(v=>(v??"").Trim().Length).DefaultIfEmpty(0).Max()
+        );
+        return Math.Clamp(28+maxChars*charWidth,min,max);
+    }
 
-        var longest=shown
-            .Select(x=>(x.Name??"").Trim())
-            .OrderByDescending(x=>x.Length)
-            .FirstOrDefault()??"";
+    private void FitSearchColumns()
+    {
+        if(grid.Columns.Count<11 || nameColumn is null)return;
 
-        // Fit the longest displayed name, while reserving enough width for every other column.
-        var ideal=Math.Clamp(72+longest.Length*7.2,180,350);
-        var available=Math.Max(180,ClientSize.Width-820);
-        nameColumn.Width=new DataGridLength(Math.Min(ideal,available));
+        var rows=shown.Count>0?shown:all;
+        var widths=new double[11];
+
+        widths[0]=SmartWidth("Student No",rows.Select(x=>x.StudentNo),92,118,6.8);
+        widths[1]=SmartWidth("Name",rows.Select(x=>x.Name),220,460,7.6);
+        widths[2]=SmartWidth("Gender",rows.Select(x=>x.Gender),74,92,6.8);
+        widths[3]=SmartWidth("Iquama",rows.Select(x=>x.Iquama),100,138,6.9);
+        widths[4]=SmartWidth("Date of Birth",rows.Select(x=>x.DateOfBirth),108,128,6.8);
+        widths[5]=SmartWidth("Grade",rows.Select(x=>x.Grade),66,82,6.8);
+        widths[6]=SmartWidth("Room",rows.Select(x=>x.Room),62,76,6.8);
+        widths[7]=SmartWidth("Phone No",rows.Select(x=>x.Phone1),98,126,6.8);
+        widths[8]=SmartWidth("Phone No2",rows.Select(x=>x.Phone2),98,126,6.8);
+        widths[9]=SmartWidth("Phone No3",rows.Select(x=>x.Phone3),98,126,6.8);
+        widths[10]=SmartWidth("Phone No4",rows.Select(x=>x.Phone4),98,126,6.8);
+
+        // Use the maximized client area efficiently. The Name column receives spare width first.
+        var usable=Math.Max(1120,ClientSize.Width-82);
+        var total=widths.Sum();
+
+        if(total<usable)
+        {
+            var spare=usable-total;
+            var nameGrowth=Math.Min(spare,460-widths[1]);
+            widths[1]+=nameGrowth;
+            spare-=nameGrowth;
+
+            if(spare>0)
+            {
+                // Spread any remaining space across phone and identifier columns instead of leaving a blank strip.
+                var targets=new[]{0,3,4,7,8,9,10};
+                var each=spare/targets.Length;
+                foreach(var i in targets)widths[i]+=each;
+            }
+        }
+        else if(total>usable)
+        {
+            // Preserve readable minimums; shrink the flexible Name column before any factual fields.
+            var over=total-usable;
+            var shrink=Math.Min(over,widths[1]-220);
+            widths[1]-=shrink;
+            over-=shrink;
+
+            if(over>0)
+            {
+                var flexible=new[]{7,8,9,10,3};
+                foreach(var i in flexible)
+                {
+                    if(over<=0)break;
+                    var min=i==3?100:98;
+                    var can=Math.Max(0,widths[i]-min);
+                    var take=Math.Min(can,over);
+                    widths[i]-=take;
+                    over-=take;
+                }
+            }
+        }
+
+        for(var i=0;i<grid.Columns.Count && i<widths.Length;i++)
+            grid.Columns[i].Width=new DataGridLength(widths[i]);
     }
 
     private void Load()
@@ -1216,7 +1287,7 @@ public sealed class StudentsWindow : Window
 
         shown.Clear();
         foreach(var s in filtered) shown.Add(s);
-        UpdateNameColumnWidth();
+        FitSearchColumns();
 
         var parts=new List<string>();
         if(selectedGenders.Count>0) parts.Add($"Gender: {string.Join(", ",selectedGenders)}");
