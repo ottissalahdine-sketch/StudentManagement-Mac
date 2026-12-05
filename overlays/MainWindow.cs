@@ -34,63 +34,124 @@ public sealed class MainWindow : Window
 
     private Control BuildHome()
     {
+        _actions.Children.Clear();
         _homeGrid.RowDefinitions=RowDefinitions.Parse("Auto,*,Auto");
-        _homeGrid.Margin=new Thickness(28,22,28,20);
+        _homeGrid.Margin=new Thickness(22,18,22,16);
 
-        var brand=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("Auto,*,Auto"),Margin=new Thickness(0,0,0,16)};
+        var heroLayer=new Grid{ClipToBounds=true};
+        heroLayer.Children.Add(new Border{
+            CornerRadius=new CornerRadius(28),
+            Background=PremiumGradient("#071D42","#123E6B"),
+            Effect=PremiumShadow(0.22,26,0,9)
+        });
+        heroLayer.Children.Add(new Border{
+            Width=260,Height=260,CornerRadius=new CornerRadius(130),
+            HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Top,
+            Margin=new Thickness(-105,-150,0,0),
+            Background=PremiumGradient("#18A68F","#087E78"),Opacity=0.34
+        });
+        heroLayer.Children.Add(new Border{
+            Width=190,Height=190,CornerRadius=new CornerRadius(95),
+            HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,
+            Margin=new Thickness(0,0,-65,-95),
+            Background=PremiumGradient("#7658DA","#46319B"),Opacity=0.28
+        });
 
-        var mark=Card(
-            new TextBlock{
-                Text="SM",FontSize=24,FontWeight=FontWeight.Bold,
+        var heroContent=new Grid{
+            Margin=new Thickness(26,20),
+            ColumnDefinitions=ColumnDefinitions.Parse("Auto,*,Auto")
+        };
+
+        var mark=new Border{
+            Width=66,Height=66,CornerRadius=new CornerRadius(21),
+            Background=new SolidColorBrush(Color.FromArgb(32,255,255,255)),
+            BorderBrush=new SolidColorBrush(Color.FromArgb(65,255,255,255)),
+            BorderThickness=new Thickness(1),
+            Effect=PremiumShadow(0.20,18,0,6),
+            Child=new TextBlock{
+                Text="SM",FontSize=25,FontWeight=FontWeight.Bold,
                 Foreground=Brush("#FFFFFF"),
                 HorizontalAlignment=HorizontalAlignment.Center,
                 VerticalAlignment=VerticalAlignment.Center
-            },
-            new Thickness(0),"#0E2554"
-        );
-        mark.Width=58; mark.Height=58; mark.CornerRadius=new CornerRadius(18);
-        mark.Effect=PremiumShadow(0.22,18,0,6);
-        brand.Children.Add(mark);
-
-        var titles=new StackPanel{Spacing=2,Margin=new Thickness(16,2,0,0),VerticalAlignment=VerticalAlignment.Center,Children={
-            new TextBlock{Text="STUDENT MANAGEMENT",FontSize=28,FontWeight=FontWeight.Bold,Foreground=Brush("#0F172A")},
-            new TextBlock{Text=AppSettingsManager.Current.SchoolName,FontSize=14,Foreground=Brush("#64748B")}
-        }};
-        titles.SetValue(Grid.ColumnProperty,1); brand.Children.Add(titles);
-
-
-
-        _homeGrid.Children.Add(brand);
-
-        var shell=Card(new Grid{
-            RowDefinitions=RowDefinitions.Parse("Auto,*"),
-            Children={
-                new StackPanel{Spacing=3,Margin=new Thickness(6,2,6,12),Children={
-                    new TextBlock{Text="CONTROL CENTER",FontSize=14,FontWeight=FontWeight.Bold,Foreground=Brush("#0E2554")},
-                    new TextBlock{Text="Choose a module to continue",FontSize=12,Foreground=Brush("#64748B")}
-                }},
-                _actions
             }
-        },new Thickness(20),"#FFFFFF");
+        };
+        heroContent.Children.Add(mark);
+
+        var copy=new StackPanel{
+            Margin=new Thickness(18,0,0,0),Spacing=3,VerticalAlignment=VerticalAlignment.Center,
+            Children={
+                new TextBlock{Text="ADMIN CONTROL CENTER",FontSize=10,FontWeight=FontWeight.Bold,Foreground=Brush("#76E0D0")},
+                new TextBlock{Text="STUDENT MANAGEMENT",FontSize=27,FontWeight=FontWeight.Bold,Foreground=Brush("#FFFFFF")},
+                new TextBlock{Text=AppSettingsManager.Current.SchoolName,FontSize=13,Foreground=new SolidColorBrush(Color.FromArgb(205,235,244,255))}
+            }
+        };
+        copy.SetValue(Grid.ColumnProperty,1);
+        heroContent.Children.Add(copy);
+
+        var chips=new StackPanel{
+            Orientation=Orientation.Horizontal,Spacing=7,
+            VerticalAlignment=VerticalAlignment.Center,
+            Children={
+                HeroChip("LOCAL"),
+                HeroChip("SECURE"),
+                HeroChip("EXCEL")
+            }
+        };
+        chips.SetValue(Grid.ColumnProperty,2);
+        heroContent.Children.Add(chips);
+        heroLayer.Children.Add(heroContent);
+
+        var hero=new Border{
+            Height=112,CornerRadius=new CornerRadius(28),
+            Child=heroLayer,Margin=new Thickness(0,0,0,14)
+        };
+        _homeGrid.Children.Add(hero);
+
+        var workspace=new Grid{
+            RowDefinitions=RowDefinitions.Parse("Auto,*"),
+            Margin=new Thickness(0,0,0,0)
+        };
+
+        var workspaceHead=new Grid{
+            ColumnDefinitions=ColumnDefinitions.Parse("*,Auto"),
+            Margin=new Thickness(6,0,6,7)
+        };
+        workspaceHead.Children.Add(new StackPanel{Spacing=1,Children={
+            new TextBlock{Text="WORKSPACE",FontSize=13,FontWeight=FontWeight.Bold,Foreground=Brush("#0E2554")},
+            new TextBlock{Text="Choose a module to continue",FontSize=11,Foreground=Brush("#64748B")}
+        }});
+        var moduleCount=new Border{
+            Padding=new Thickness(10,5),CornerRadius=new CornerRadius(12),
+            Background=Brush("#EAF4F3"),
+            Child=new TextBlock{Text="8 MODULES",FontSize=10,FontWeight=FontWeight.Bold,Foreground=Brush("#087F73")}
+        };
+        moduleCount.SetValue(Grid.ColumnProperty,1);
+        workspaceHead.Children.Add(moduleCount);
+        workspace.Children.Add(workspaceHead);
+
         _actions.SetValue(Grid.RowProperty,1);
-        shell.SetValue(Grid.RowProperty,1);
-        _homeGrid.Children.Add(shell);
+        workspace.Children.Add(_actions);
+        workspace.SetValue(Grid.RowProperty,1);
+        _homeGrid.Children.Add(workspace);
 
-        AddAction("ADD STUDENT","＋","Create a new student record",Brush("#00796B"),async()=>{var w=new StudentFormWindow();await w.ShowDialog(this);});
-        AddAction("SEARCH STUDENT","⌕","Find, review, edit and export",Brush("#0E2554"),async()=>await new StudentsWindow().ShowDialog(this));
-        AddAction("DASHBOARD","◫","Analytics, KPIs and summaries",Brush("#7C3AED"),async()=>await new DashboardWindow().ShowDialog(this));
-        AddAction("ACTIVITY LOG","≡","Audit trail and user activity",Brush("#1E54D2"),async()=>await new ActivityLogWindow().ShowDialog(this));
-        AddAction("DATA QUALITY","✓","Check missing and invalid data",Brush("#EA7E22"),async()=>await new DataQualityWindow().ShowDialog(this));
-        AddAction("IMPORT STUDENTS","⇩","Preview and import Excel records",Brush("#0284C7"),async()=>await new ImportWizardWindow().ShowDialog(this));
-        AddAction("SETTINGS","⚙","Database, backup and security",Brush("#475569"),async()=>await new SettingsWindow().ShowDialog(this));
-        AddAction("DELETED STUDENTS","↺","Restore deleted student records",Brush("#673AB7"),async()=>await new DeletedStudentsWindow().ShowDialog(this));
+        AddAction("ADD STUDENT","＋","Create a new student record","RECORDS",PremiumGradient("#10A58F","#00796B"),async()=>{var w=new StudentFormWindow();await w.ShowDialog(this);});
+        AddAction("SEARCH STUDENT","⌕","Find, review, edit and export","RECORDS",PremiumGradient("#183D78","#0E2554"),async()=>await new StudentsWindow().ShowDialog(this));
+        AddAction("DASHBOARD","◫","Analytics, KPIs and summaries","ANALYTICS",PremiumGradient("#8665E5","#603BB9"),async()=>await new DashboardWindow().ShowDialog(this));
+        AddAction("ACTIVITY LOG","≡","Audit trail and user activity","CONTROL",PremiumGradient("#2871E5","#1E54D2"),async()=>await new ActivityLogWindow().ShowDialog(this));
+        AddAction("DATA QUALITY","✓","Check missing and invalid data","QUALITY",PremiumGradient("#F4A040","#D86A18"),async()=>await new DataQualityWindow().ShowDialog(this));
+        AddAction("IMPORT STUDENTS","⇩","Preview and import Excel records","DATA",PremiumGradient("#20A6DF","#087EB4"),async()=>await new ImportWizardWindow().ShowDialog(this));
+        AddAction("SETTINGS","⚙","Database, backup and security","SYSTEM",PremiumGradient("#64748B","#334155"),async()=>await new SettingsWindow().ShowDialog(this));
+        AddAction("DELETED STUDENTS","↺","Restore deleted student records","RECOVERY",PremiumGradient("#835CCB","#5D389E"),async()=>await new DeletedStudentsWindow().ShowDialog(this));
 
-        var footer=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("*,Auto"),Margin=new Thickness(2,12,2,0)};
-        footer.Children.Add(new TextBlock{
-            Text="Student Management · Local Excel Database",
-            FontSize=11,Foreground=Brush("#94A3B8"),VerticalAlignment=VerticalAlignment.Center
+        var footer=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("*,Auto"),Margin=new Thickness(5,9,5,0)};
+        footer.Children.Add(new StackPanel{
+            Orientation=Orientation.Horizontal,Spacing=8,VerticalAlignment=VerticalAlignment.Center,
+            Children={
+                new Border{Width=7,Height=7,CornerRadius=new CornerRadius(4),Background=Brush("#20A58D")},
+                new TextBlock{Text="Student Management · Local workspace ready",FontSize=10,Foreground=Brush("#94A3B8")}
+            }
         });
-        var exit=LightButton("EXIT"); exit.MinWidth=92;
+        var exit=LightButton("EXIT"); exit.MinWidth=88; exit.Height=34;
         exit.Click+=async(_,_)=>{if(await Ui.Confirm(this,"Exit","Exit Student Management?"))Close();};
         exit.SetValue(Grid.ColumnProperty,1); footer.Children.Add(exit);
         footer.SetValue(Grid.RowProperty,2);
@@ -99,40 +160,76 @@ public sealed class MainWindow : Window
         return _homeGrid;
     }
 
-    private void AddAction(string title,string icon,string subtitle,IBrush accent,Func<Task> action)
+    private static Border HeroChip(string text)=>new()
+    {
+        Padding=new Thickness(10,6),CornerRadius=new CornerRadius(14),
+        Background=new SolidColorBrush(Color.FromArgb(24,255,255,255)),
+        BorderBrush=new SolidColorBrush(Color.FromArgb(45,255,255,255)),
+        BorderThickness=new Thickness(1),
+        Child=new TextBlock{Text=text,FontSize=9,FontWeight=FontWeight.Bold,Foreground=Brush("#EAF5FF")}
+    };
+
+    private void AddAction(string title,string icon,string subtitle,string category,IBrush accent,Func<Task> action)
     {
         var iconBox=new Border{
-            Width=48,Height=48,CornerRadius=new CornerRadius(14),
+            Width=48,Height=48,CornerRadius=new CornerRadius(15),
             Background=accent,
-            Effect=PremiumShadow(0.18,14,0,4),
+            Effect=PremiumShadow(0.20,15,0,5),
             Child=new TextBlock{
-                Text=icon,FontSize=23,FontWeight=FontWeight.Bold,
+                Text=icon,FontSize=22,FontWeight=FontWeight.Bold,
                 Foreground=Brush("#FFFFFF"),
                 HorizontalAlignment=HorizontalAlignment.Center,
                 VerticalAlignment=VerticalAlignment.Center
             }
         };
 
+        var titleLine=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("*,Auto")};
+        titleLine.Children.Add(new TextBlock{
+            Text=title,FontSize=13,FontWeight=FontWeight.Bold,Foreground=Brush("#0F172A")
+        });
+        var arrow=new Border{
+            Width=24,Height=24,CornerRadius=new CornerRadius(12),
+            Background=Brush("#EEF3F7"),
+            Child=new TextBlock{
+                Text="›",FontSize=18,FontWeight=FontWeight.Bold,Foreground=Brush("#64748B"),
+                HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,
+                Margin=new Thickness(0,-2,0,0)
+            }
+        };
+        arrow.SetValue(Grid.ColumnProperty,1);
+        titleLine.Children.Add(arrow);
+
         var text=new StackPanel{Spacing=3,Children={
-            new TextBlock{Text=title,FontSize=14,FontWeight=FontWeight.Bold,Foreground=Brush("#0F172A")},
-            new TextBlock{Text=subtitle,FontSize=11,Foreground=Brush("#64748B"),TextWrapping=TextWrapping.Wrap}
+            new TextBlock{Text=category,FontSize=9,FontWeight=FontWeight.Bold,Foreground=Brush("#0A8C7D")},
+            titleLine,
+            new TextBlock{Text=subtitle,FontSize=10,Foreground=Brush("#64748B"),TextWrapping=TextWrapping.Wrap}
         }};
 
-        var row=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("Auto,*"),Children={iconBox,text}};
+        var body=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("Auto,*"),Margin=new Thickness(14,12)};
+        body.Children.Add(iconBox);
         text.SetValue(Grid.ColumnProperty,1);
-        text.Margin=new Thickness(13,0,0,0);
+        text.Margin=new Thickness(12,0,0,0);
+        body.Children.Add(text);
+
+        var tile=new Grid{RowDefinitions=RowDefinitions.Parse("4,*")};
+        tile.Children.Add(new Border{
+            Height=4,Background=accent,CornerRadius=new CornerRadius(3,3,0,0)
+        });
+        body.SetValue(Grid.RowProperty,1);
+        tile.Children.Add(body);
 
         var button=new Button{
-            Width=300,Height=104,
-            Margin=new Thickness(8),
-            Padding=new Thickness(16),
+            Width=244,Height=112,
+            Margin=new Thickness(6),
+            Padding=new Thickness(0),
             HorizontalContentAlignment=HorizontalAlignment.Stretch,
-            VerticalContentAlignment=VerticalAlignment.Center,
-            Background=Brush("#F8FAFC"),
+            VerticalContentAlignment=VerticalAlignment.Stretch,
+            Background=PremiumGradient("#FFFFFF","#F7FAFC"),
             BorderBrush=Brush("#D8E2EC"),
             BorderThickness=new Thickness(1),
-            CornerRadius=new CornerRadius(16),
-            Content=row
+            CornerRadius=new CornerRadius(18),
+            Effect=PremiumShadow(0.11,18,0,5),
+            Content=tile
         };
         ApplyButtonMotion(button,true);
         button.Click+=async(_,_)=>await action();
@@ -141,21 +238,17 @@ public sealed class MainWindow : Window
 
     private void ApplyHomeSizing()
     {
-        var usable=Math.Max(760,ClientSize.Width-56);
-        var columns=usable>=1120?3:usable>=760?2:1;
-        var cardWidth=columns==3?Math.Min(320,(usable-48)/3):Math.Min(340,(usable-32)/2);
-        foreach(var child in _actions.Children)
-            if(child is Button b)b.Width=cardWidth;
+        var usable=Math.Max(760,ClientSize.Width-44);
+        var columns=usable>=980?4:usable>=720?2:1;
+        var cardWidth=columns==4?Math.Min(250,(usable-56)/4):Math.Min(350,(usable-28)/2);
 
-        if(ClientSize.Height<690)
+        var compact=ClientSize.Height<700;
+        foreach(var child in _actions.Children)
         {
-            foreach(var child in _actions.Children)
-                if(child is Button b){b.Height=88;b.Margin=new Thickness(6);}
-        }
-        else
-        {
-            foreach(var child in _actions.Children)
-                if(child is Button b){b.Height=104;b.Margin=new Thickness(8);}
+            if(child is not Button b)continue;
+            b.Width=cardWidth;
+            b.Height=compact?94:112;
+            b.Margin=new Thickness(compact?4:6);
         }
     }
 
