@@ -1190,7 +1190,7 @@ public sealed class StudentsWindow : Window
     {
         if(grid.Columns.Count<11 || nameColumn is null)return;
 
-        var rows=shown.Count>0?shown:all;
+        IEnumerable<StudentRecord> rows=shown.Count>0?shown:all;
         var widths=new double[11];
 
         widths[0]=SmartWidth("Student No",rows.Select(x=>x.StudentNo),92,118,6.8);
