@@ -363,6 +363,71 @@ public sealed class MainWindow : Window
         return p;
     }
 
+    internal static Border PageHero(string eyebrow,string title,string subtitle,params Control[] actions)
+    {
+        var layer=new Grid{ClipToBounds=true};
+        layer.Children.Add(new Border{
+            CornerRadius=new CornerRadius(22),
+            Background=PremiumGradient("#081D42","#123E6B"),
+            Effect=PremiumShadow(0.18,20,0,6)
+        });
+        layer.Children.Add(new Border{
+            Width=180,Height=180,CornerRadius=new CornerRadius(90),
+            HorizontalAlignment=HorizontalAlignment.Right,
+            VerticalAlignment=VerticalAlignment.Top,
+            Margin=new Thickness(0,-112,-35,0),
+            Background=PremiumGradient("#18A690","#0B7775"),
+            Opacity=0.30
+        });
+
+        var content=new Grid{
+            Margin=new Thickness(20,12),
+            ColumnDefinitions=ColumnDefinitions.Parse("*,Auto")
+        };
+        content.Children.Add(new StackPanel{Spacing=1,VerticalAlignment=VerticalAlignment.Center,Children={
+            new TextBlock{Text=eyebrow,FontSize=9,FontWeight=FontWeight.Bold,Foreground=Brush("#7CE1D2")},
+            new TextBlock{Text=title,FontSize=22,FontWeight=FontWeight.Bold,Foreground=Brush("#FFFFFF")},
+            new TextBlock{Text=subtitle,FontSize=10,Foreground=new SolidColorBrush(Color.FromArgb(205,235,244,255))}
+        }});
+
+        var actionRow=Row(actions);
+        actionRow.VerticalAlignment=VerticalAlignment.Center;
+        actionRow.SetValue(Grid.ColumnProperty,1);
+        content.Children.Add(actionRow);
+        layer.Children.Add(content);
+
+        return new Border{
+            Height=82,
+            CornerRadius=new CornerRadius(22),
+            Child=layer
+        };
+    }
+
+    internal static Border PremiumSection(string title,string subtitle,Control body,string accent="#0D9488")
+    {
+        var grid=new Grid{RowDefinitions=RowDefinitions.Parse("Auto,*")};
+        var head=new Grid{ColumnDefinitions=ColumnDefinitions.Parse("5,*"),Margin=new Thickness(0,0,0,9)};
+        head.Children.Add(new Border{
+            Width=5,Height=30,CornerRadius=new CornerRadius(3),
+            Background=Brush(accent),VerticalAlignment=VerticalAlignment.Center
+        });
+        var labels=new StackPanel{Margin=new Thickness(10,0,0,0),Spacing=1,Children={
+            new TextBlock{Text=title,FontSize=12,FontWeight=FontWeight.Bold,Foreground=Brush("#0E2554")},
+            new TextBlock{Text=subtitle,FontSize=9,Foreground=Brush("#94A3B8")}
+        }};
+        labels.SetValue(Grid.ColumnProperty,1);
+        head.Children.Add(labels);
+        grid.Children.Add(head);
+        body.SetValue(Grid.RowProperty,1);
+        grid.Children.Add(body);
+
+        var card=Card(grid,new Thickness(13),"#FFFFFF");
+        card.CornerRadius=new CornerRadius(18);
+        card.BorderBrush=Brush("#DCE5ED");
+        card.Effect=PremiumShadow(0.09,16,0,4);
+        return card;
+    }
+
     internal static void ApplyPremiumWindow(Window window)
     {
         window.Background=PremiumBackground();
