@@ -175,7 +175,7 @@ internal static class PremiumPdfExports
 
                     content.Item().PaddingTop(10).Row(row =>
                     {
-                        row.RelativeItem(0.82f).PaddingRight(5).Column(left =>
+                        row.RelativeItem(0.80f).PaddingRight(5).Column(left =>
                         {
                             left.Item().Element(x=>SectionTitle(x,"GENDER DISTRIBUTION","Student composition",Teal));
                             left.Item().PaddingTop(5).Element(x=>PercentLine(x,"Male",male,total,Teal));
@@ -186,14 +186,14 @@ internal static class PremiumPdfExports
                                 left.Item().PaddingTop(4).Element(x=>DistLine(x,item,total,Blue));
                         });
 
-                        row.RelativeItem(1.04f).PaddingHorizontal(5).Column(mid =>
+                        row.RelativeItem(0.94f).PaddingHorizontal(5).Column(mid =>
                         {
                             mid.Item().Element(x=>SectionTitle(x,"GRADE DISTRIBUTION","Share of current filtered population",Purple));
                             foreach(var item in grades)
                                 mid.Item().PaddingTop(4).Element(x=>DistLine(x,item,total,Purple));
                         });
 
-                        row.RelativeItem(1.24f).PaddingLeft(5).Column(right =>
+                        row.RelativeItem(1.36f).PaddingLeft(5).Column(right =>
                         {
                             right.Item().Element(x=>SectionTitle(x,"GRADE SUMMARY","Male, female, total and percentage",Orange));
                             right.Item().PaddingTop(5).Table(table =>
@@ -201,12 +201,12 @@ internal static class PremiumPdfExports
                                 table.ColumnsDefinition(cols =>
                                 {
                                     cols.RelativeColumn(1.05f);
-                                    cols.RelativeColumn(0.75f);
-                                    cols.RelativeColumn(0.85f);
-                                    cols.RelativeColumn(0.85f);
-                                    cols.RelativeColumn(0.90f);
-                                    cols.RelativeColumn(0.72f);
-                                    cols.RelativeColumn(0.90f);
+                                    cols.RelativeColumn(0.78f);
+                                    cols.RelativeColumn(1.00f);
+                                    cols.RelativeColumn(0.88f);
+                                    cols.RelativeColumn(1.08f);
+                                    cols.RelativeColumn(0.76f);
+                                    cols.RelativeColumn(1.02f);
                                 });
 
                                 table.Header(header =>
@@ -305,10 +305,24 @@ internal static class PremiumPdfExports
 
     private static void AddFooter(PageDescriptor page)
     {
-        page.Footer().PaddingTop(6).Row(row =>
+        // Dedicated footer height keeps the e-signature completely outside report content.
+        page.Footer().PaddingTop(4).Height(46).Row(row =>
         {
-            row.RelativeItem().AlignLeft().Text("Student Management").FontSize(7.5f).FontColor(Muted);
+            row.ConstantItem(112)
+                .Height(40)
+                .AlignBottom()
+                .Image(SignatureAsset.Bytes)
+                .FitArea();
+
             row.RelativeItem()
+                .PaddingLeft(8)
+                .AlignBottom()
+                .Text("Student Management")
+                .FontSize(7.5f)
+                .FontColor(Muted);
+
+            row.ConstantItem(92)
+                .AlignBottom()
                 .AlignRight()
                 .DefaultTextStyle(style=>style.FontSize(7.5f).FontColor(Muted))
                 .Text(text =>
