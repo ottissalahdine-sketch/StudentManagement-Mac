@@ -856,7 +856,12 @@ public sealed class DashboardWindow : Window
         {
             var table=BuildFilteredDashboardTable();
             var path=MainWindow.ExportPath("Student_Dashboard_Filtered","pdf");
-            ReportExportService.ExportDashboardPdf(path,table,DashboardFilterSummary());
+            PremiumPdfExports.ExportDashboardPdf(
+                path,
+                table,
+                DashboardFilterSummary(),
+                AppSettingsManager.Current.SchoolName
+            );
             await MainWindow.OpenPdfAfterExport(this,path);
         }
         catch(Exception ex)
@@ -1463,7 +1468,12 @@ public sealed class StudentsWindow : Window
             if(ext=="xlsx")
                 ReportExportService.ExportStudentsExcel(path,table,"Student Search",summary);
             else
-                ReportExportService.ExportStudentsPdf(path,table,"Student Search",summary);
+                PremiumPdfExports.ExportSearchStudentsPdf(
+                    path,
+                    shown.ToList(),
+                    summary,
+                    AppSettingsManager.Current.SchoolName
+                );
             await Ui.Alert(this,"Export Complete",$"{table.Rows.Count:#,0} displayed students exported.\n{path}");
         }
         catch(Exception ex){await Ui.Alert(this,"Export Error",ex.Message);}
