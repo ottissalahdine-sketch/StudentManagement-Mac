@@ -175,7 +175,7 @@ internal static class PremiumPdfExports
 
                     content.Item().PaddingTop(10).Row(row =>
                     {
-                        row.RelativeItem(0.78f).PaddingRight(5).Column(left =>
+                        row.RelativeItem(0.82f).PaddingRight(5).Column(left =>
                         {
                             left.Item().Element(x=>SectionTitle(x,"GENDER DISTRIBUTION","Student composition",Teal));
                             left.Item().PaddingTop(5).Element(x=>PercentLine(x,"Male",male,total,Teal));
@@ -186,14 +186,14 @@ internal static class PremiumPdfExports
                                 left.Item().PaddingTop(4).Element(x=>DistLine(x,item,total,Blue));
                         });
 
-                        row.RelativeItem(1.02f).PaddingHorizontal(5).Column(mid =>
+                        row.RelativeItem(1.04f).PaddingHorizontal(5).Column(mid =>
                         {
                             mid.Item().Element(x=>SectionTitle(x,"GRADE DISTRIBUTION","Share of current filtered population",Purple));
                             foreach(var item in grades)
                                 mid.Item().PaddingTop(4).Element(x=>DistLine(x,item,total,Purple));
                         });
 
-                        row.RelativeItem(1.28f).PaddingLeft(5).Column(right =>
+                        row.RelativeItem(1.24f).PaddingLeft(5).Column(right =>
                         {
                             right.Item().Element(x=>SectionTitle(x,"GRADE SUMMARY","Male, female, total and percentage",Orange));
                             right.Item().PaddingTop(5).Table(table =>
