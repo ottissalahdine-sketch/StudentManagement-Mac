@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Data;
 using System.Diagnostics;
 using System.IO;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -24,8 +25,9 @@ public sealed class MainWindow : Window
         Width=1080; Height=760;
         MinWidth=860; MinHeight=620;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
-        Background=Brush("#EEF3F8");
+        Background=PremiumBackground();
         Content=BuildHome();
+        ApplyPremiumWindow(this);
         Opened+=(_,_)=>ApplyHomeSizing();
         SizeChanged+=(_,_)=>ApplyHomeSizing();
     }
@@ -47,6 +49,7 @@ public sealed class MainWindow : Window
             new Thickness(0),"#0E2554"
         );
         mark.Width=58; mark.Height=58; mark.CornerRadius=new CornerRadius(18);
+        mark.Effect=PremiumShadow(0.22,18,0,6);
         brand.Children.Add(mark);
 
         var titles=new StackPanel{Spacing=2,Margin=new Thickness(16,2,0,0),VerticalAlignment=VerticalAlignment.Center,Children={
@@ -101,6 +104,7 @@ public sealed class MainWindow : Window
         var iconBox=new Border{
             Width=48,Height=48,CornerRadius=new CornerRadius(14),
             Background=accent,
+            Effect=PremiumShadow(0.18,14,0,4),
             Child=new TextBlock{
                 Text=icon,FontSize=23,FontWeight=FontWeight.Bold,
                 Foreground=Brush("#FFFFFF"),
@@ -130,6 +134,7 @@ public sealed class MainWindow : Window
             CornerRadius=new CornerRadius(16),
             Content=row
         };
+        ApplyButtonMotion(button,true);
         button.Click+=async(_,_)=>await action();
         _actions.Children.Add(button);
     }
@@ -155,13 +160,171 @@ public sealed class MainWindow : Window
     }
 
     internal static SolidColorBrush Brush(string hex)=>new(Color.Parse(hex));
-    internal static Border Card(Control c,Thickness padding,string bg="#F8FAFC")=>new(){Child=c,Padding=padding,CornerRadius=new CornerRadius(16),Background=Brush(bg),BorderBrush=Brush("#CBD5E1"),BorderThickness=new Thickness(1)};
-    internal static Button PrimaryButton(string text)=>new(){Content=text,Padding=new Thickness(18,10),Background=Brush("#00796B"),Foreground=Brush("#FFFFFF"),BorderThickness=new Thickness(0),CornerRadius=new CornerRadius(10),MinWidth=120};
-    internal static Button SecondaryButton(string text)=>new(){Content=text,Padding=new Thickness(16,9),Background=Brush("#0E2554"),Foreground=Brush("#FFFFFF"),BorderThickness=new Thickness(0),CornerRadius=new CornerRadius(10),MinWidth=105};
-    internal static Button LightButton(string text)=>new(){Content=text,Padding=new Thickness(16,9),Background=Brush("#F8FAFC"),Foreground=Brush("#0F172A"),BorderBrush=Brush("#CBD5E1"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),MinWidth=105};
-    internal static TextBlock Header(string t,double s=24)=>new(){Text=t,FontSize=s,FontWeight=FontWeight.Bold,Foreground=Brush("#0F172A")};
-    internal static TextBox Field(string hint="")=>new(){Watermark=hint,MinHeight=38,Padding=new Thickness(10,7)};
-    internal static StackPanel Row(params Control[] cs){var p=new StackPanel{Orientation=Orientation.Horizontal,Spacing=8};foreach(var c in cs)p.Children.Add(c);return p;}
+
+    internal static LinearGradientBrush PremiumBackground()=>new()
+    {
+        StartPoint=new RelativePoint(0,0,RelativeUnit.Relative),
+        EndPoint=new RelativePoint(1,1,RelativeUnit.Relative),
+        GradientStops=new GradientStops
+        {
+            new GradientStop(Color.Parse("#F7F9FC"),0),
+            new GradientStop(Color.Parse("#EDF3F8"),0.52),
+            new GradientStop(Color.Parse("#E7EEF6"),1)
+        }
+    };
+
+    internal static LinearGradientBrush PremiumGradient(string from,string to)=>new()
+    {
+        StartPoint=new RelativePoint(0,0,RelativeUnit.Relative),
+        EndPoint=new RelativePoint(1,1,RelativeUnit.Relative),
+        GradientStops=new GradientStops
+        {
+            new GradientStop(Color.Parse(from),0),
+            new GradientStop(Color.Parse(to),1)
+        }
+    };
+
+    internal static DropShadowEffect PremiumShadow(double opacity=0.12,double blur=18,double x=0,double y=5)=>new()
+    {
+        Color=Color.Parse("#1B2942"),
+        Opacity=opacity,
+        BlurRadius=blur,
+        OffsetX=x,
+        OffsetY=y
+    };
+
+    internal static Border Card(Control c,Thickness padding,string bg="#F8FAFC")
+    {
+        var card=new Border
+        {
+            Child=c,
+            Padding=padding,
+            CornerRadius=new CornerRadius(16),
+            Background=Brush(bg),
+            BorderBrush=Brush("#D6E0EA"),
+            BorderThickness=new Thickness(1),
+            Effect=PremiumShadow(0.10,18,0,5)
+        };
+        return card;
+    }
+
+    internal static Button PrimaryButton(string text)
+    {
+        var b=new Button
+        {
+            Content=text,Padding=new Thickness(18,10),
+            Background=PremiumGradient("#059987","#00796B"),
+            Foreground=Brush("#FFFFFF"),BorderThickness=new Thickness(0),
+            CornerRadius=new CornerRadius(10),MinWidth=120,
+            Effect=PremiumShadow(0.16,14,0,4)
+        };
+        ApplyButtonMotion(b);
+        return b;
+    }
+
+    internal static Button SecondaryButton(string text)
+    {
+        var b=new Button
+        {
+            Content=text,Padding=new Thickness(16,9),
+            Background=PremiumGradient("#183C78","#0E2554"),
+            Foreground=Brush("#FFFFFF"),BorderThickness=new Thickness(0),
+            CornerRadius=new CornerRadius(10),MinWidth=105,
+            Effect=PremiumShadow(0.14,13,0,4)
+        };
+        ApplyButtonMotion(b);
+        return b;
+    }
+
+    internal static Button LightButton(string text)
+    {
+        var b=new Button
+        {
+            Content=text,Padding=new Thickness(16,9),
+            Background=PremiumGradient("#FFFFFF","#F3F6FA"),
+            Foreground=Brush("#0F172A"),
+            BorderBrush=Brush("#D3DDE7"),BorderThickness=new Thickness(1),
+            CornerRadius=new CornerRadius(10),MinWidth=105,
+            Effect=PremiumShadow(0.07,10,0,3)
+        };
+        ApplyButtonMotion(b);
+        return b;
+    }
+
+    internal static TextBlock Header(string t,double s=24)=>new()
+    {
+        Text=t,FontSize=s,FontWeight=FontWeight.Bold,Foreground=Brush("#0F172A")
+    };
+
+    internal static TextBox Field(string hint="")=>new()
+    {
+        Watermark=hint,MinHeight=38,Padding=new Thickness(10,7),
+        Background=Brush("#FFFFFF"),BorderBrush=Brush("#CDD8E4"),
+        BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(9)
+    };
+
+    internal static StackPanel Row(params Control[] cs)
+    {
+        var p=new StackPanel{Orientation=Orientation.Horizontal,Spacing=8};
+        foreach(var c in cs)p.Children.Add(c);
+        return p;
+    }
+
+    internal static void ApplyPremiumWindow(Window window)
+    {
+        window.Background=PremiumBackground();
+        window.Opened+=async(_,_)=>await AnimateEntrance(window);
+    }
+
+    internal static async Task AnimateEntrance(Control control)
+    {
+        control.Opacity=0;
+        var transform=new TranslateTransform(0,10);
+        control.RenderTransform=transform;
+
+        const int frames=14;
+        for(int i=1;i<=frames;i++)
+        {
+            await Task.Delay(12);
+            var t=i/(double)frames;
+            var eased=1-Math.Pow(1-t,3);
+            control.Opacity=eased;
+            transform.Y=10*(1-eased);
+        }
+
+        control.Opacity=1;
+        transform.Y=0;
+    }
+
+    internal static void ApplyButtonMotion(Button button,bool stronger=false)
+    {
+        button.RenderTransformOrigin=new RelativePoint(0.5,0.5,RelativeUnit.Relative);
+        var scale=new ScaleTransform(1,1);
+        button.RenderTransform=scale;
+        var version=0;
+
+        async Task Move(double target,int duration)
+        {
+            var mine=++version;
+            var start=scale.ScaleX;
+            var frames=Math.Max(5,duration/12);
+            for(int i=1;i<=frames;i++)
+            {
+                await Task.Delay(12);
+                if(mine!=version)return;
+                var t=i/(double)frames;
+                var eased=1-Math.Pow(1-t,3);
+                var value=start+(target-start)*eased;
+                scale.ScaleX=value;
+                scale.ScaleY=value;
+            }
+        }
+
+        button.PointerEntered+=async(_,_)=>await Move(stronger?1.018:1.012,150);
+        button.PointerExited+=async(_,_)=>await Move(1.0,170);
+        button.PointerPressed+=async(_,_)=>await Move(0.985,80);
+        button.PointerReleased+=async(_,_)=>await Move(stronger?1.018:1.012,100);
+    }
     internal static string ExportPath(string stem,string ext)
     {
         var f=AppSettingsManager.Current.DefaultExportFolder;
@@ -177,7 +340,7 @@ public sealed class MainWindow : Window
         Add(g,"Phone No2","Phone2",130); Add(g,"Phone No3","Phone3",130); Add(g,"Phone No4","Phone4",130);
     }
     internal static void Add(DataGrid g,string h,string p,double w)=>g.Columns.Add(new DataGridTextColumn{Header=h,Binding=new Binding(p),Width=new DataGridLength(w)});
-    internal static DataGrid GridBase()=>new(){AutoGenerateColumns=false,IsReadOnly=true,GridLinesVisibility=DataGridGridLinesVisibility.All,SelectionMode=DataGridSelectionMode.Single,HeadersVisibility=DataGridHeadersVisibility.All,RowHeight=34,ColumnHeaderHeight=40,Background=Brush("#FFFFFF"),BorderBrush=Brush("#CBD5E1"),BorderThickness=new Thickness(1),HorizontalGridLinesBrush=Brush("#E2E8F0"),VerticalGridLinesBrush=Brush("#E2E8F0")};
+    internal static DataGrid GridBase()=>new(){AutoGenerateColumns=false,IsReadOnly=true,GridLinesVisibility=DataGridGridLinesVisibility.All,SelectionMode=DataGridSelectionMode.Single,HeadersVisibility=DataGridHeadersVisibility.All,RowHeight=34,ColumnHeaderHeight=40,Background=Brush("#FFFFFF"),BorderBrush=Brush("#CBD5E1"),BorderThickness=new Thickness(1),HorizontalGridLinesBrush=Brush("#E7EDF3"),VerticalGridLinesBrush=Brush("#E7EDF3"),Effect=PremiumShadow(0.06,12,0,3)};
     internal static async Task OpenPdfAfterExport(Window owner,string path)
     {
         try{Process.Start(new ProcessStartInfo("open",$"\"{path}\""){UseShellExecute=false});}
@@ -463,6 +626,7 @@ public sealed class StudentsWindow : Window
         MainWindow.AddStudentColumns(grid);
         grid.ItemsSource=shown;
         Content=Build();
+        MainWindow.ApplyPremiumWindow(this);
         Load();
     }
 
@@ -770,7 +934,7 @@ public sealed class StudentProfileWindow : Window
 public sealed class DeletedStudentsWindow : Window
 {
     private readonly ObservableCollection<StudentRecord> shown=new();private List<StudentRecord> all=new();private readonly DataGrid grid=MainWindow.GridBase();private readonly TextBox search=MainWindow.Field("Search deleted students...");
-    public DeletedStudentsWindow(){Title="Deleted Students";Width=1320;Height=760;WindowStartupLocation=WindowStartupLocation.CenterOwner;MainWindow.AddStudentColumns(grid);grid.ItemsSource=shown;Content=Build();Load();}
+    public DeletedStudentsWindow(){Title="Deleted Students";Width=1320;Height=760;WindowStartupLocation=WindowStartupLocation.CenterOwner;MainWindow.AddStudentColumns(grid);grid.ItemsSource=shown;Content=Build();MainWindow.ApplyPremiumWindow(this);Load();}
     private Control Build(){search.PropertyChanged+=(_,e)=>{if(e.Property==TextBox.TextProperty)Apply();};var restore=MainWindow.PrimaryButton("RESTORE");restore.Click+=async(_,_)=>{if(grid.SelectedItem is not StudentRecord s){await Ui.Alert(this,"Restore","Select a student first.");return;}try{ExcelRepository.RestoreDeletedStudent(s.StudentNo);Load();}catch(Exception ex){await Ui.Alert(this,"Restore Error",ex.Message);}};var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var root=new Grid{Margin=new Thickness(22),RowDefinitions=RowDefinitions.Parse("Auto,*")};var h=new StackPanel{Spacing=10,Children={MainWindow.Header("DELETED STUDENTS"),search,MainWindow.Row(restore,close)}};root.Children.Add(h);var host=new Border{Margin=new Thickness(0,12,0,0),Child=grid};host.SetValue(Grid.RowProperty,1);root.Children.Add(host);return root;}
     private void Load(){try{all=ExcelRepository.LoadDeletedStudents().Rows.Cast<DataRow>().Select(StudentRecord.From).ToList();Apply();}catch(Exception ex){_=Ui.Alert(this,"Database Error",ex.Message);}}
     private void Apply(){var q=(search.Text??"").Trim();shown.Clear();foreach(var s in all.Where(s=>q.Length==0||$"{s.StudentNo} {s.Name} {s.Grade} {s.Room} {s.Iquama}".Contains(q,StringComparison.OrdinalIgnoreCase)))shown.Add(s);}
@@ -779,7 +943,7 @@ public sealed class DeletedStudentsWindow : Window
 public sealed class ActivityLogWindow : Window
 {
     private readonly DataGrid grid=MainWindow.GridBase();private readonly TextBox search=MainWindow.Field("Search action, student, details...");private readonly ComboBox action=new(){MinWidth=180};private DataTable all=new();
-    public ActivityLogWindow(){Title="Activity Log";Width=1380;Height=800;WindowStartupLocation=WindowStartupLocation.CenterOwner;MainWindow.Add(grid,"Date / Time","DateTimeText",170);MainWindow.Add(grid,"Action","Action",150);MainWindow.Add(grid,"Student No","StudentNo",110);MainWindow.Add(grid,"Student Name","StudentName",220);MainWindow.Add(grid,"Details","Details",620);Content=Build();Load();}
+    public ActivityLogWindow(){Title="Activity Log";Width=1380;Height=800;WindowStartupLocation=WindowStartupLocation.CenterOwner;MainWindow.Add(grid,"Date / Time","DateTimeText",170);MainWindow.Add(grid,"Action","Action",150);MainWindow.Add(grid,"Student No","StudentNo",110);MainWindow.Add(grid,"Student Name","StudentName",220);MainWindow.Add(grid,"Details","Details",620);Content=Build();MainWindow.ApplyPremiumWindow(this);Load();}
     private Control Build(){search.PropertyChanged+=(_,e)=>{if(e.Property==TextBox.TextProperty)Apply();};action.SelectionChanged+=(_,_)=>Apply();var xls=MainWindow.LightButton("EXPORT EXCEL");xls.Click+=async(_,_)=>await Export("xlsx");var pdf=MainWindow.LightButton("EXPORT PDF");pdf.Click+=async(_,_)=>await Export("pdf");var refresh=MainWindow.PrimaryButton("REFRESH");refresh.Click+=(_,_)=>Load();var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var root=new Grid{Margin=new Thickness(22),RowDefinitions=RowDefinitions.Parse("Auto,*")};var top=new StackPanel{Spacing=10,Children={MainWindow.Header("ACTIVITY LOG"),MainWindow.Row(search,action,refresh,xls,pdf,close)}};root.Children.Add(top);var host=new Border{Margin=new Thickness(0,12,0,0),Child=grid};host.SetValue(Grid.RowProperty,1);root.Children.Add(host);return root;}
     private void Load(){try{all=ActivityLogRepository.LoadActivityLog();var acts=new[]{"All"}.Concat(all.Rows.Cast<DataRow>().Select(r=>Convert.ToString(r["Action"])?.Trim()??"").Where(x=>x.Length>0).Distinct().OrderBy(x=>x)).ToList();action.ItemsSource=acts;action.SelectedIndex=0;Apply();}catch(Exception ex){_=Ui.Alert(this,"Activity Log",ex.Message);}}
     private void Apply(){var q=(search.Text??"").Trim();var a=action.SelectedItem?.ToString()??"All";grid.ItemsSource=all.Rows.Cast<DataRow>().Select(ActivityRecord.From).Where(x=>(a=="All"||x.Action.Equals(a,StringComparison.OrdinalIgnoreCase))&&(q.Length==0||$"{x.DateTimeText} {x.Action} {x.StudentNo} {x.StudentName} {x.Details}".Contains(q,StringComparison.OrdinalIgnoreCase))).ToList();}
@@ -789,7 +953,7 @@ public sealed class ActivityLogWindow : Window
 public sealed class DataQualityWindow : Window
 {
     private readonly DataGrid grid=MainWindow.GridBase();private DataTable table=new();
-    public DataQualityWindow(){Title="Data Quality";Width=1280;Height=760;WindowStartupLocation=WindowStartupLocation.CenterOwner;Content=Build();Load();}
+    public DataQualityWindow(){Title="Data Quality";Width=1280;Height=760;WindowStartupLocation=WindowStartupLocation.CenterOwner;Content=Build();MainWindow.ApplyPremiumWindow(this);Load();}
     private Control Build(){var refresh=MainWindow.PrimaryButton("REFRESH");refresh.Click+=(_,_)=>Load();var xls=MainWindow.LightButton("EXPORT EXCEL");xls.Click+=async(_,_)=>await Export("xlsx");var pdf=MainWindow.LightButton("EXPORT PDF");pdf.Click+=async(_,_)=>await Export("pdf");var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var root=new Grid{Margin=new Thickness(22),RowDefinitions=RowDefinitions.Parse("Auto,*")};root.Children.Add(new StackPanel{Spacing=10,Children={MainWindow.Header("DATA QUALITY"),MainWindow.Row(refresh,xls,pdf,close)}});var h=new Border{Margin=new Thickness(0,12,0,0),Child=grid};h.SetValue(Grid.RowProperty,1);root.Children.Add(h);return root;}
     private void Load(){try{table=DataQualityScanner.ScanStudents();grid.Columns.Clear();foreach(DataColumn c in table.Columns)MainWindow.Add(grid,c.ColumnName,c.ColumnName,Math.Clamp(c.ColumnName.Length*14,100,300));grid.ItemsSource=table.DefaultView;}catch(Exception ex){_=Ui.Alert(this,"Data Quality",ex.Message);}}
     private async Task Export(string ext){try{var p=MainWindow.ExportPath("Data_Quality",ext);if(ext=="xlsx")ReportExportService.ExportDataQualityExcel(p,table,$"Issues: {table.Rows.Count:#,0}");else ReportExportService.ExportDataQualityPdf(p,table,$"Issues: {table.Rows.Count:#,0}");await Ui.Alert(this,"Export Complete",p);}catch(Exception ex){await Ui.Alert(this,"Export Error",ex.Message);}}
@@ -798,7 +962,7 @@ public sealed class DataQualityWindow : Window
 public sealed class ImportWizardWindow : Window
 {
     private readonly TextBox file=MainWindow.Field("Excel workbook path");private readonly DataGrid preview=MainWindow.GridBase();private DataTable? data;
-    public ImportWizardWindow(){Title="Import Students";Width=1200;Height=760;WindowStartupLocation=WindowStartupLocation.CenterOwner;Content=Build();}
+    public ImportWizardWindow(){Title="Import Students";Width=1200;Height=760;WindowStartupLocation=WindowStartupLocation.CenterOwner;Content=Build();MainWindow.ApplyPremiumWindow(this);}
     private Control Build(){var browse=MainWindow.PrimaryButton("SELECT EXCEL");browse.Click+=async(_,_)=>await Browse();var load=MainWindow.LightButton("PREVIEW");load.Click+=async(_,_)=>await LoadPreview(file.Text??"");var import=MainWindow.PrimaryButton("IMPORT STUDENTS");import.Click+=async(_,_)=>await Import();var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var root=new Grid{Margin=new Thickness(22),RowDefinitions=RowDefinitions.Parse("Auto,*")};root.Children.Add(new StackPanel{Spacing=10,Children={MainWindow.Header("IMPORT STUDENTS"),new TextBlock{Text="Select an Excel workbook, review the rows, then import.",Foreground=MainWindow.Brush("#64748B")},MainWindow.Row(file,browse,load,import,close)}});var h=new Border{Margin=new Thickness(0,12,0,0),Child=preview};h.SetValue(Grid.RowProperty,1);root.Children.Add(h);return root;}
     private async Task Browse(){try{var fs=await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions{Title="Import Students from Excel",AllowMultiple=false,FileTypeFilter=new[]{new FilePickerFileType("Excel workbook"){Patterns=new[]{"*.xlsx","*.xlsm"}}}});var f=fs.FirstOrDefault();if(f is null)return;var p=f.TryGetLocalPath();if(string.IsNullOrWhiteSpace(p))return;file.Text=p;await LoadPreview(p);}catch(Exception ex){await Ui.Alert(this,"Import",ex.Message);}}
     private async Task LoadPreview(string path){try{if(!File.Exists(path))throw new Exception("Excel file not found.");data=ReadWorkbook(path);preview.Columns.Clear();foreach(DataColumn c in data.Columns)MainWindow.Add(preview,c.ColumnName,c.ColumnName,Math.Clamp(c.ColumnName.Length*14,90,180));preview.ItemsSource=data.DefaultView;}catch(Exception ex){await Ui.Alert(this,"Preview Error",ex.Message);}}
@@ -809,7 +973,7 @@ public sealed class ImportWizardWindow : Window
 public sealed class SettingsWindow : Window
 {
     private readonly TextBox school=MainWindow.Field(),db=MainWindow.Field(),export=MainWindow.Field();private readonly CheckBox backup=new(){Content="Automatic backup enabled"};private readonly NumericUpDown retention=new(){Minimum=1,Maximum=365,Width=130};
-    public SettingsWindow(){Title="Settings";Width=980;Height=820;WindowStartupLocation=WindowStartupLocation.CenterOwner;Content=Build();Load();}
+    public SettingsWindow(){Title="Settings";Width=980;Height=820;WindowStartupLocation=WindowStartupLocation.CenterOwner;Content=Build();MainWindow.ApplyPremiumWindow(this);Load();}
     private Control Build(){var save=MainWindow.PrimaryButton("SAVE");save.Click+=async(_,_)=>await Save();var reset=MainWindow.LightButton("RESET DEFAULTS");reset.Click+=async(_,_)=>{if(await Ui.Confirm(this,"Reset Settings","Reset application settings to defaults?")){AppSettingsManager.ResetToDefaults();Load();}};var pass=MainWindow.LightButton("CHANGE PASSWORD");pass.Click+=async(_,_)=>await new ChangePasswordWindow().ShowDialog(this);var close=MainWindow.SecondaryButton("← BACK");close.Click+=(_,_)=>Close();var content=new StackPanel{Spacing=12,MaxWidth=820,Children={MainWindow.Header("SETTINGS"),new TextBlock{Text="APPLICATION",FontWeight=FontWeight.Bold},new TextBlock{Text="School name"},school,new TextBlock{Text="DATABASE",FontWeight=FontWeight.Bold},new TextBlock{Text="Database folder (Mac default: Documents/StudentsDatabase)"},db,new TextBlock{Text="BACKUP",FontWeight=FontWeight.Bold},backup,new TextBlock{Text="Backup retention count"},retention,new TextBlock{Text="EXPORT",FontWeight=FontWeight.Bold},new TextBlock{Text="Default export folder"},export,new TextBlock{Text="ADMIN SECURITY",FontWeight=FontWeight.Bold},new TextBlock{Text=$"Administrator: {AdminAuthManager.GetAdminUsername()}"},MainWindow.Row(save,reset,pass,close)}};return new ScrollViewer{Content=new Border{Margin=new Thickness(28),Child=MainWindow.Card(content,new Thickness(24),"#FFFFFF")}};}
     private void Load(){var s=AppSettingsManager.Current;school.Text=s.SchoolName;db.Text=s.DatabaseFolder;export.Text=s.DefaultExportFolder;backup.IsChecked=s.AutomaticBackupEnabled;retention.Value=s.BackupRetentionCount;}
     private async Task Save(){try{AppSettingsManager.UpdateSettings(school.Text??"",db.Text??"",backup.IsChecked==true,(int)(retention.Value??30),export.Text??"");await Ui.Alert(this,"Settings","Settings saved successfully.");}catch(Exception ex){await Ui.Alert(this,"Settings Error",ex.Message);}}
