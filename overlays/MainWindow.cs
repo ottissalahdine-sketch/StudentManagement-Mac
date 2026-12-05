@@ -747,6 +747,42 @@ public sealed class DashboardWindow : Window
         }
     };
 
+    private void ConfigureSearchGrid()
+    {
+        grid.Columns.Clear();
+
+        grid.Columns.Add(new DataGridTextColumn{Header="Student No",Binding=new Binding("StudentNo"),Width=new DataGridLength(78)});
+        nameColumn=new DataGridTextColumn{Header="Name",Binding=new Binding("Name"),Width=new DataGridLength(220)};
+        grid.Columns.Add(nameColumn);
+        grid.Columns.Add(new DataGridTextColumn{Header="Gender",Binding=new Binding("Gender"),Width=new DataGridLength(64)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Iquama",Binding=new Binding("Iquama"),Width=new DataGridLength(92)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Date of Birth",Binding=new Binding("DateOfBirth"),Width=new DataGridLength(92)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Grade",Binding=new Binding("Grade"),Width=new DataGridLength(60)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Room",Binding=new Binding("Room"),Width=new DataGridLength(52)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Phone No",Binding=new Binding("Phone1"),Width=new DataGridLength(88)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Phone No2",Binding=new Binding("Phone2"),Width=new DataGridLength(84)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Phone No3",Binding=new Binding("Phone3"),Width=new DataGridLength(84)});
+        grid.Columns.Add(new DataGridTextColumn{Header="Phone No4",Binding=new Binding("Phone4"),Width=new DataGridLength(84)});
+
+        grid.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty,ScrollBarVisibility.Disabled);
+        grid.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty,ScrollBarVisibility.Auto);
+    }
+
+    private void UpdateNameColumnWidth()
+    {
+        if(nameColumn is null)return;
+
+        var longest=shown
+            .Select(x=>(x.Name??"").Trim())
+            .OrderByDescending(x=>x.Length)
+            .FirstOrDefault()??"";
+
+        // Fit the longest displayed name, while reserving enough width for every other column.
+        var ideal=Math.Clamp(72+longest.Length*7.2,180,350);
+        var available=Math.Max(180,ClientSize.Width-820);
+        nameColumn.Width=new DataGridLength(Math.Min(ideal,available));
+    }
+
     private void Load()
     {
         try{_all=ExcelRepository.LoadStudents();}
@@ -982,6 +1018,7 @@ public sealed class StudentsWindow : Window
     private readonly ObservableCollection<StudentRecord> shown=new();
     private List<StudentRecord> all=new();
     private readonly DataGrid grid=MainWindow.GridBase();
+    private DataGridTextColumn? nameColumn;
     private readonly TextBox search=MainWindow.Field("Search student no, name, grade, room, iqama, phone...");
     private readonly Button genderFilter=MainWindow.LightButton("GENDER: ALL");
     private readonly Button gradeFilter=MainWindow.LightButton("GRADE: ALL");
@@ -997,8 +1034,9 @@ public sealed class StudentsWindow : Window
         Title="Search Student";
         Width=1420; Height=840; MinWidth=1040; MinHeight=640;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
-        MainWindow.AddStudentColumns(grid);
+        ConfigureSearchGrid();
         grid.ItemsSource=shown;
+        SizeChanged+=(_,_)=>UpdateNameColumnWidth();
         Content=Build();
         MainWindow.ApplyPremiumWindow(this);
         Load();
@@ -1129,6 +1167,7 @@ public sealed class StudentsWindow : Window
 
         shown.Clear();
         foreach(var s in filtered) shown.Add(s);
+        UpdateNameColumnWidth();
 
         var parts=new List<string>();
         if(selectedGenders.Count>0) parts.Add($"Gender: {string.Join(", ",selectedGenders)}");
